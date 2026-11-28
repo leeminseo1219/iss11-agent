@@ -83,6 +83,32 @@ def react_node(state: AgentState):
 
 
 
+def gate_node(state: AgentState):
+    print("[Gate] 답변 가능성 검사")
+
+    # Gate가 꺼져 있으면 검사 생략
+    if not state["flags"]["abstain_gate"]:
+        print("[Gate] 비활성화 → 검사 통과")
+        return {
+            "abstained": False
+        }
+
+    # 현재는 테스트용으로 정보가 충분하다고 가정
+    has_sufficient_info = True
+
+    answerable, reason = check_answerability(
+        has_sufficient_info=has_sufficient_info,
+        is_tool_available=True
+    )
+
+    print(f"[Gate] 답변 가능 여부: {answerable}, 이유: {reason}")
+
+    return {
+        "abstained": not answerable
+    }
+
+
+
 # 4. 답변 불가 노드
 def abstain_node(state: AgentState):
     print("[Abstain] 답변 보류")
