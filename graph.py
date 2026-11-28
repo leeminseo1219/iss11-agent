@@ -149,8 +149,8 @@ def build_graph():
         }
     )
 
-    graph.add_edge("answer", END)
-    graph.add_edge("react", END)
+    graph.add_edge("answer", "gate")
+    graph.add_edge("react", "gate")
     graph.add_edge("gate", END)
     graph.add_edge("abstain", END)
 
