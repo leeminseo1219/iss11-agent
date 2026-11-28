@@ -7,8 +7,12 @@ from router import classify_question
 
 from early_exit import should_stop
 
+from gate import check_answerability
+from truncate import truncate_observation, estimate_context_tokens
+
 # 에이전트가 실행 중 관리할 상태
 class AgentState(TypedDict):
+    max_ctx_tokens: int
     question: str
     route: Literal[
         "DIRECT", "SINGLE_TOOL", "FULL_REACT", "UNANSWERABLE"
@@ -56,15 +60,31 @@ def answer_node(state: AgentState):
 
 
 
+
 def react_node(state: AgentState):
     print("[ReAct] 도구 및 추론 실행")
 
     step_count = state["step_count"] + 1
 
-    # 현재 테스트용으로 최종 답변이 생성되었다고 가정
+    # 기존 Observation 가져오기
+    observations = state.get("observations", [])
+
+    # Truncator ON/OFF
+    if state["flags"]["truncator"]:
+        observations = [
+            truncate_observation(obs)
+            for obs in observations
+        ]
+        print("[Truncator] Observation 길이 제한 적용")
+    else:
+        print("[Truncator] 비활성화 → 원본 유지")
+
+    # 최대 문맥 토큰 수 추정
+    max_ctx_tokens = estimate_context_tokens(observations)
+
+    # 현재는 테스트용으로 최종 답변 생성 가정
     is_final = True
 
-    # Early Exit 기능이 켜져 있을 때만 종료 조건 검사
     if state["flags"]["early_exit"]:
         should_end, reason = should_stop(
             is_final=is_final,
@@ -75,10 +95,13 @@ def react_node(state: AgentState):
         should_end, reason = False, "DISABLED"
 
     print(f"[Early Exit] 종료 여부: {should_end}, 이유: {reason}")
+    print(f"[Context] 추정 토큰 수: {max_ctx_tokens}")
 
     return {
         "answer": "ReAct 테스트 답변입니다.",
-        "step_count": step_count
+        "step_count": step_count,
+        "observations": observations,
+        "max_ctx_tokens": max_ctx_tokens
     }
 
 
