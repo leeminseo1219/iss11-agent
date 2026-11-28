@@ -1,5 +1,3 @@
-from gate import check_answerability
-
 def check_answerability(
     has_sufficient_info: bool,
     is_tool_available: bool = True
