@@ -98,44 +98,21 @@ def get_transformers():
 
 
 @lru_cache(maxsize=2)
+
+@lru_cache(maxsize=2)
 def get_llm(mode: str = "mock"):
-    """모든 실험 구성이 공통으로 사용하는 모델 팩토리.
 
-    mode="mock": 개발/단위 테스트용 MockLLM 반환
-    mode="transformers": Qwen2.5-7B-Instruct를 Transformers 4-bit로 로드
-
-    실제 모델은 최초 한 번만 로드하고 같은 프로세스에서는 재사용합니다.
-    외부 API를 호출하지 않습니다.
-    """
     if mode == "mock":
         from mock_llm import MockLLM
         return MockLLM()
 
     if mode != "transformers":
-        raise ValueError(
-            "mode는 'mock' 또는 'transformers'만 사용할 수 있습니다."
-        )
+        raise ValueError("mode must be 'mock' or 'transformers'")
 
-    import torch
-    from transformers import (
-        AutoModelForCausalLM,
-        AutoTokenizer,
-        BitsAndBytesConfig,
-        pipeline,
-    )
+    from transformers import pipeline
     from langchain_huggingface import HuggingFacePipeline
 
-    model_id = "Qwen/Qwen2.5-7B-Instruct"
-
-    quant_config = BitsAndBytesConfig(
-        load_in_4bit=True,
-        bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=torch.float16,
-        bnb_4bit_use_double_quant=True,
-    )
-    
-tokenizer, model = get_transformers()
-
+    tokenizer, model = get_transformers()
 
     text_generation_pipeline = pipeline(
         task="text-generation",
@@ -146,4 +123,6 @@ tokenizer, model = get_transformers()
         return_full_text=False,
     )
 
-    return HuggingFacePipeline(pipeline=text_generation_pipeline)
+    return HuggingFacePipeline(
+        pipeline=text_generation_pipeline
+    )
