@@ -68,21 +68,20 @@ def react_node(state: AgentState):
 
     # 기존 Observation 가져오기
     observations = state.get("observations", [])
-
     # Truncator ON/OFF
     if state["flags"]["truncator"]:
-    # 문서 목록 전체에서 중복 제거
-    observations = list(dict.fromkeys(observations))
+        # 문서 목록 전체에서 중복 제거
+        observations = list(dict.fromkeys(observations))
 
-    # 각 Observation의 길이 제한
-    observations = [
-        truncate_observation(obs)
-        for obs in observations
-    ]
+        # 각 Observation의 길이 제한
+        observations = [
+            truncate_observation(obs)
+            for obs in observations
+        ]
 
-    print("[Truncator] 중복 제거 및 길이 제한 적용")
-else:
-    print("[Truncator] 비활성화 → 원본 유지")
+        print("[Truncator] 중복 제거 및 길이 제한 적용")
+    else:
+        print("[Truncator] 비활성화 → 원본 유지")
 
     # 최대 문맥 토큰 수 추정
     max_ctx_tokens = estimate_context_tokens(observations)
