@@ -1,88 +1,87 @@
+
 from typing import TypedDict, Literal
+from langgraph.graph import StateGraph, END
 
 
+# 에이전트가 실행 중 관리할 상태
 class AgentState(TypedDict):
-    # 사용자 질문
     question: str
-
-    # 라우터 분류 결과
     route: Literal[
-        "DIRECT",
-        "SINGLE_TOOL",
-        "FULL_REACT",
-        "UNANSWERABLE"
+        "DIRECT", "SINGLE_TOOL", "FULL_REACT", "UNANSWERABLE"
     ]
-
-    # 최종 답변
     answer: str
-
-    # 답변 불가능 여부
     abstained: bool
-
-    # 폴백으로 FULL_REACT에 승격되었는지
     escalated: bool
-
-    # LLM 호출 횟수
     llm_calls: int
-
-    # 현재 추론 단계
     step_count: int
-
-    # 도구 실행 결과
     observations: list
-
-    # 추론 과정 기록
     steps: list
 
-from contract import Flags
-from router import classify_question
-from early_exit import should_stop
-from gate import check_answerability
-from truncate import truncate_observation
+
+# 1. 질문 분류 노드 (현재는 테스트용)
+def router_node(state: AgentState):
+    print("[Router] 질문 분류")
+    return state
 
 
-# 1. Router 실행
-def run_router(question, flags, tokenizer=None, model=None):
+# 2. 답변 생성 노드 (현재는 테스트용)
+def answer_node(state: AgentState):
+    print("[Answer] 답변 생성")
+    return {
+        "answer": "테스트 답변입니다."
+    }
 
-    # Router가 꺼져 있으면 FULL_REACT 경로로 통과
-    if not flags["router"]:
-        return {
-            "route": "FULL_REACT",
-            "raw_output": "ROUTER_DISABLED"
+
+# 3. ReAct 실행 노드 (현재는 테스트용)
+def react_node(state: AgentState):
+    print("[ReAct] 도구 및 추론 실행")
+    return {
+        "answer": "ReAct 테스트 답변입니다.",
+        "step_count": state["step_count"] + 1
+    }
+
+
+# 4. 답변 불가 노드
+def abstain_node(state: AgentState):
+    print("[Abstain] 답변 보류")
+    return {
+        "answer": "정보가 부족하여 답변할 수 없습니다.",
+        "abstained": True
+    }
+
+
+# 그래프 생성
+def build_graph():
+    graph = StateGraph(AgentState)
+
+    graph.add_node("router", router_node)
+    graph.add_node("answer", answer_node)
+    graph.add_node("react", react_node)
+    graph.add_node("abstain", abstain_node)
+
+    graph.set_entry_point("router")
+
+    # 라우터 결과에 따라 실행 경로 선택
+    def route_next(state: AgentState):
+        if state["route"] == "DIRECT":
+            return "answer"
+        elif state["route"] == "UNANSWERABLE":
+            return "abstain"
+        else:
+            return "react"
+
+    graph.add_conditional_edges(
+        "router",
+        route_next,
+        {
+            "answer": "answer",
+            "react": "react",
+            "abstain": "abstain"
         }
-
-    return classify_question(question, tokenizer, model)
-
-
-# 2. Early Exit 실행
-def run_early_exit(is_final, step_count, flags, max_steps=6):
-
-    # Early Exit이 꺼져 있으면 계속 진행
-    if not flags["early_exit"]:
-        return False, "DISABLED"
-
-    return should_stop(is_final, step_count, max_steps)
-
-
-# 3. Gate 실행
-def run_gate(has_sufficient_info, is_tool_available, flags):
-
-    # Gate가 꺼져 있으면 기권 판단을 생략
-    if not flags["abstain_gate"]:
-        return True, "BYPASS"
-
-    return check_answerability(
-        has_sufficient_info,
-        is_tool_available
     )
 
+    graph.add_edge("answer", END)
+    graph.add_edge("react", END)
+    graph.add_edge("abstain", END)
 
-# 4. Truncate 실행
-def run_truncate(observation, flags, max_chars=300):
-
-    # Truncate가 꺼져 있으면 원본 그대로 전달
-    if not flags["truncator"]:
-        return observation
-
-    return truncate_observation(observation, max_chars)
-
+    return graph.compile()
