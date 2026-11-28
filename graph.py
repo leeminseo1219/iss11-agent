@@ -125,6 +125,7 @@ def build_graph():
     graph.add_node("router", router_node)
     graph.add_node("answer", answer_node)
     graph.add_node("react", react_node)
+    graph.add_node("gate", gate_node)
     graph.add_node("abstain", abstain_node)
 
     graph.set_entry_point("router")
@@ -150,6 +151,7 @@ def build_graph():
 
     graph.add_edge("answer", END)
     graph.add_edge("react", END)
+    graph.add_edge("gate", END)
     graph.add_edge("abstain", END)
 
     return graph.compile()
