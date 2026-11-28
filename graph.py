@@ -19,6 +19,7 @@ class AgentState(TypedDict):
     step_count: int
     observations: list
     steps: list
+    flags: dict
 
 def router_node(state: AgentState):
     print("[Router] 실제 질문 분류")
