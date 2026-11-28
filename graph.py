@@ -86,18 +86,22 @@ def react_node(state: AgentState):
     # 최대 문맥 토큰 수 추정
     max_ctx_tokens = estimate_context_tokens(observations)
 
-    # 현재는 테스트용으로 최종 답변 생성 가정
-    is_final = True
+    # Early Exit ON/OFF
+    # 현재는 Observation이 존재하면 유용한 정보가 있다고 판단
+    is_final = False
+    has_useful_info = len(observations) > 0
 
     if state["flags"]["early_exit"]:
         should_end, reason = should_stop(
             is_final=is_final,
             step_count=step_count,
+            has_useful_info=has_useful_info,
             max_steps=6
         )
     else:
         should_end, reason = False, "DISABLED"
 
+    print(f"[Early Exit] 종료 여부: {should_end}, 이유: {reason}")
     print(f"[Early Exit] 종료 여부: {should_end}, 이유: {reason}")
     print(f"[Context] 추정 토큰 수: {max_ctx_tokens}")
 
