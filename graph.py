@@ -189,9 +189,24 @@ def build_graph():
         }
     )
 
-    graph.add_edge("answer", "gate")
+        graph.add_edge("answer", "gate")
     graph.add_edge("react", "gate")
-    graph.add_edge("gate", END)
+
+    # Gate 판단 결과에 따라 다음 경로 결정
+    def route_after_gate(state: AgentState):
+        if state["abstained"]:
+            return "abstain"
+        return "end"
+
+    graph.add_conditional_edges(
+        "gate",
+        route_after_gate,
+        {
+            "abstain": "abstain",
+            "end": END
+        }
+    )
+
     graph.add_edge("abstain", END)
 
     return graph.compile()
