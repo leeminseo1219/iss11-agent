@@ -1,25 +1,23 @@
-
 def should_stop(
     is_final: bool,
     step_count: int,
+    has_useful_info: bool = False,
     max_steps: int = 6
 ):
     """
-    에이전트의 작업을 조기 종료할지 판단한다.
-
-    is_final: 최종 답변이 완성되었는지
-    step_count: 현재까지 진행한 추론 단계 수
-    max_steps: 허용된 최대 추론 단계 수
+    ReAct 진행 중 종료 여부를 판단한다.
     """
 
-    # 최종 답변이 완성되면 종료
+    # 최종 답변이 생성되었으면 종료
     if is_final:
         return True, "FINAL_ANSWER"
 
-    # 최대 추론 단계에 도달하면 종료
+    # 충분한 정보가 확보되었으면 조기 종료
+    if has_useful_info:
+        return True, "SUFFICIENT_INFO"
+
+    # 최대 반복 횟수에 도달하면 종료
     if step_count >= max_steps:
         return True, "MAX_STEPS"
 
-    # 아직 작업이 필요하면 계속 진행
     return False, "CONTINUE"
-
