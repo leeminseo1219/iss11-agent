@@ -1,0 +1,7 @@
+results/
+corpus/
+*.jsonl
+!data/dev_sample.jsonl
+__pycache__/
+.ipynb_checkpoints/
+.env
