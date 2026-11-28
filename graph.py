@@ -20,11 +20,21 @@ class AgentState(TypedDict):
     observations: list
     steps: list
 
-
-# 1. 질문 분류 노드 (현재는 테스트용)
 def router_node(state: AgentState):
-    print("[Router] 질문 분류")
-    return state
+    print("[Router] 실제 질문 분류")
+
+    tokenizer, model = get_transformers()
+
+    result = classify_question(
+        state["question"],
+        tokenizer,
+        model
+    )
+
+    return {
+        "route": result["route"],
+        "llm_calls": state["llm_calls"] + result.get("llm_calls", 1)
+    }
 
 
 # 2. 답변 생성 노드 (현재는 테스트용)
