@@ -5,6 +5,7 @@ from langgraph.graph import StateGraph, END
 from contract import get_transformers, FULL
 from router import classify_question
 
+from early_exit import should_stop
 
 # 에이전트가 실행 중 관리할 상태
 class AgentState(TypedDict):
@@ -54,13 +55,32 @@ def answer_node(state: AgentState):
     }
 
 
-# 3. ReAct 실행 노드 (현재는 테스트용)
+
 def react_node(state: AgentState):
     print("[ReAct] 도구 및 추론 실행")
+
+    step_count = state["step_count"] + 1
+
+    # 현재 테스트용으로 최종 답변이 생성되었다고 가정
+    is_final = True
+
+    # Early Exit 기능이 켜져 있을 때만 종료 조건 검사
+    if state["flags"]["early_exit"]:
+        should_end, reason = should_stop(
+            is_final=is_final,
+            step_count=step_count,
+            max_steps=6
+        )
+    else:
+        should_end, reason = False, "DISABLED"
+
+    print(f"[Early Exit] 종료 여부: {should_end}, 이유: {reason}")
+
     return {
         "answer": "ReAct 테스트 답변입니다.",
-        "step_count": state["step_count"] + 1
+        "step_count": step_count
     }
+
 
 
 # 4. 답변 불가 노드
