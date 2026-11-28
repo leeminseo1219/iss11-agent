@@ -22,6 +22,15 @@ class AgentState(TypedDict):
     flags: dict
 
 def router_node(state: AgentState):
+    flags = state["flags"]
+
+    # Router 기능이 꺼져 있으면 기본 ReAct 경로로 이동
+    if not flags["router"]:
+        print("[Router] 비활성화 → FULL_REACT")
+        return {
+            "route": "FULL_REACT"
+        }
+
     print("[Router] 실제 질문 분류")
 
     tokenizer, model = get_transformers()
@@ -36,7 +45,6 @@ def router_node(state: AgentState):
         "route": result["route"],
         "llm_calls": state["llm_calls"] + result.get("llm_calls", 1)
     }
-
 
 # 2. 답변 생성 노드 (현재는 테스트용)
 def answer_node(state: AgentState):
