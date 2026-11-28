@@ -119,6 +119,7 @@ def abstain_node(state: AgentState):
 
 
 # 그래프 생성
+
 def build_graph():
     graph = StateGraph(AgentState)
 
@@ -130,7 +131,6 @@ def build_graph():
 
     graph.set_entry_point("router")
 
-    # 라우터 결과에 따라 실행 경로 선택
     def route_next(state: AgentState):
         if state["route"] == "DIRECT":
             return "answer"
@@ -155,3 +155,4 @@ def build_graph():
     graph.add_edge("abstain", END)
 
     return graph.compile()
+
