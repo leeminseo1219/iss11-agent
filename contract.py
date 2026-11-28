@@ -59,6 +59,36 @@ class Agent(Protocol):
     def __call__(self, question: str, flags: Flags) -> AgentResult:
         ...
 
+@lru_cache(maxsize=1)
+def get_transformers():
+    """Transformers 모델과 토크나이저를 한 번만 로드한다."""
+
+    import torch
+    from transformers import (
+        AutoTokenizer,
+        AutoModelForCausalLM,
+        BitsAndBytesConfig
+    )
+
+    model_id = "Qwen/Qwen2.5-7B-Instruct"
+
+    quant_config = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_compute_dtype=torch.float16,
+        bnb_4bit_use_double_quant=True
+    )
+
+    tokenizer = AutoTokenizer.from_pretrained(model_id)
+
+    model = AutoModelForCausalLM.from_pretrained(
+        model_id,
+        quantization_config=quant_config,
+        device_map="auto"
+    )
+
+    return tokenizer, model
+
 
 # 도구 계약 (실험 담당 구현, 설계 담당은 이 시그니처에 맞춰 호출)
 # search(query: str, k: int = 3) -> list[dict]
@@ -103,13 +133,9 @@ def get_llm(mode: str = "mock"):
         bnb_4bit_compute_dtype=torch.float16,
         bnb_4bit_use_double_quant=True,
     )
+    
+tokenizer, model = get_transformers()
 
-    tokenizer = AutoTokenizer.from_pretrained(model_id)
-    model = AutoModelForCausalLM.from_pretrained(
-        model_id,
-        quantization_config=quant_config,
-        device_map="auto",
-    )
 
     text_generation_pipeline = pipeline(
         task="text-generation",
