@@ -286,9 +286,9 @@ def react_node(state: AgentState):
                 "tool": tool_name,
                 "args": args,
                 "result": observation
-    })
+        })
 
-    observations.append(observation)
+        observations.append(observation)
 
 
     except Exception as e:
