@@ -91,4 +91,28 @@ with tempfile.TemporaryDirectory() as d:
     check("P1 없으면 보고 문장 생략 안내", "P1 결과가 없어" in md)
     check("CSV 생성", Path(f"{d}/rep/summary_runs.csv").exists())
 
+print("── baselines.py ──")
+import baselines
+orig = baselines._invoke
+try:
+    baselines._invoke = lambda prompt, n, stop=None: "아무 말이나 함"
+    r = baselines.p1("질문?")
+    check("형식 계속 어기면 max_iter=6에서 종료", r.llm_calls == 6 and r.answer == "")
+    seq = iter(["Thought: 계산\nAction: calculate\nAction Input: 2^10", "Final Answer: 1024"])
+    baselines._invoke = lambda prompt, n, stop=None: next(seq)
+    r = baselines.p1("2의 10제곱은?")
+    check("도구 호출 후 최종 답", r.answer == "1024" and r.llm_calls == 2 and r.steps[0]["tool"] == "calculate")
+    baselines._invoke = lambda prompt, n, stop=None: "Final Answer: 답할 수 없음"
+    check("P1 기권 인식", baselines.p1("미래?").abstained)
+    baselines._invoke = lambda prompt, n, stop=None: "답할 수 없음."
+    check("P0 기권 인식", baselines.p0("미래?").abstained)
+    seen = []
+    baselines._invoke = lambda prompt, n, stop=None: seen.append(prompt) or "서울"
+    baselines.p0("수도?")
+    check("chat template 적용", seen[-1].startswith("<|im_start|>system"))
+finally:
+    baselines._invoke = orig
+check("convert 입력 파싱", baselines.run_tool("convert", "1, mile, km") == "1.609344 km")
+check("없는 도구 → ERROR 문자열", baselines.run_tool("foo", "x").startswith("ERROR"))
+
 print("\n🎉 test_harness.py 전체 통과")
