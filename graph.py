@@ -4,7 +4,7 @@ from tools import TOOLS
 from typing import TypedDict, Literal
 from langgraph.graph import StateGraph, END
 
-from contract import get_transformers, FULL
+from contract import AgentResult, get_transformers, FULL
 from router import classify_question
 
 from early_exit import should_stop
@@ -333,41 +333,41 @@ def react_node(state: AgentState):
         "early_exit_reason": reason,
         "llm_calls": state["llm_calls"] + 1
     }
-    
-    def gate_node(state: AgentState):
-        print("[Gate] 답변 가능성 검사")
-    
-        # Gate가 꺼져 있으면 검사 생략
-        if not state["flags"]["abstain_gate"]:
-            print("[Gate] 비활성화 → 검사 통과")
-            return {"abstained": False}
-    
-        # 현재 질문의 처리 경로 확인
-        route = state["route"]
-        answer = state.get("answer", "")
-        observations = state.get("observations", [])
-    
-        # 직접 답변 경로는 생성된 답변이 있으면 통과
-        if route == "DIRECT":
-            has_sufficient_info = bool(answer.strip())
-    
-        # 도구 사용 경로는 도구 결과가 있어야 통과
-        else:
-            has_sufficient_info = (
-                bool(answer.strip()) and len(observations) > 0
-            )
-    
-        answerable, reason = check_answerability(
-            has_sufficient_info=has_sufficient_info,
-            is_tool_available=False
+
+
+def gate_node(state: AgentState):
+    print("[Gate] 답변 가능성 검사")
+
+    # Gate가 꺼져 있으면 검사 생략
+    if not state["flags"]["abstain_gate"]:
+        print("[Gate] 비활성화 → 검사 통과")
+        return {"abstained": False}
+
+    # 현재 질문의 처리 경로 확인
+    route = state["route"]
+    answer = state.get("answer", "")
+    observations = state.get("observations", [])
+
+    # 직접 답변 경로는 생성된 답변이 있으면 통과
+    if route == "DIRECT":
+        has_sufficient_info = bool(answer.strip())
+
+    # 도구 사용 경로는 도구 결과가 있어야 통과
+    else:
+        has_sufficient_info = (
+            bool(answer.strip()) and len(observations) > 0
         )
-    
-        print(f"[Gate] 답변 가능 여부: {answerable}, 이유: {reason}")
-    
-        return {
-            "abstained": not answerable
-        }
-    
+
+    answerable, reason = check_answerability(
+        has_sufficient_info=has_sufficient_info,
+        is_tool_available=False
+    )
+
+    print(f"[Gate] 답변 가능 여부: {answerable}, 이유: {reason}")
+
+    return {
+        "abstained": not answerable
+    }
 
 
 # 4. 답변 불가 노드
@@ -461,3 +461,42 @@ def build_graph():
     graph.add_edge("finalize", END)
 
     return graph.compile()
+
+
+# ── 실험 러너 연결 지점 (run_eval.py가 from graph import run_agent로 호출) ──────────
+_APP = None
+
+
+def run_agent(question: str, flags: dict) -> AgentResult:
+    """질문 하나를 그래프로 처리해 AgentResult로 돌려준다.
+    시간·VRAM·호출 수·토큰은 러너가 바깥에서 측정한다 (llm_counter가 model.generate를 계수)."""
+    global _APP
+    if _APP is None:
+        _APP = build_graph()  # 그래프는 한 번만 컴파일
+
+    init: AgentState = {
+        "question": question,
+        "flags": dict(flags),
+        "route": "FULL_REACT",
+        "answer": "",
+        "abstained": False,
+        "escalated": False,
+        "llm_calls": 0,
+        "step_count": 0,
+        "observations": [],
+        "steps": [],
+        "max_ctx_tokens": 0,
+        "early_exit_triggered": False,
+        "early_exit_reason": "",
+    }
+    out = _APP.invoke(init, config={"recursion_limit": 50})
+
+    return AgentResult(
+        answer=str(out.get("answer", "")),
+        abstained=bool(out.get("abstained", False)),
+        route=out.get("route"),
+        escalated=bool(out.get("escalated", False)),
+        llm_calls=int(out.get("llm_calls", 0)),
+        max_ctx_tokens=int(out.get("max_ctx_tokens", 0)),
+        steps=list(out.get("steps", [])),
+    )
