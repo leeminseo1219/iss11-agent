@@ -254,48 +254,44 @@ def react_node(state: AgentState):
 
     # LLM이 다음 도구 선택
     try:
-        tool_name, args = select_tool(
-            state["question"],
-            observations,
-            tokenizer,
-            model
-        )
+    tool_name, args = select_tool(
+        state["question"],
+        observations,
+        tokenizer,
+        model
+    )
 
-        print(f"[Tool Selection] 선택된 도구: {tool_name}")
-        print(f"[Tool Selection] 인자: {args}")
+    print(f"[Tool Selection] 선택된 도구: {tool_name}")
+    print(f"[Tool Selection] 인자: {args}")
 
-        # 더 이상 실행할 도구가 없는 경우
-        
-        if tool_name == "none":
-            print("[ReAct] 추가 도구 실행 불필요")
-            no_more_tools = True
-        
-        elif any(
-            step["tool"] == tool_name and step["args"] == args
-            for step in steps
-        ):
-            print("[ReAct] 동일한 도구와 인자 반복 감지")
-            no_more_tools = True
-        
-       else:
-           # 실제 도구 실행
-           result = TOOLS[tool_name](**args)
-           observation = str(result)
+    if tool_name == "none":
+        print("[ReAct] 추가 도구 실행 불필요")
+        no_more_tools = True
 
-           steps.append({
-               "tool": tool_name,
-               "args": args,
-               "result": observation
-           })
+    elif any(
+        step["tool"] == tool_name and step["args"] == args
+        for step in steps
+    ):
+        print("[ReAct] 동일한 도구와 인자 반복 감지")
+        no_more_tools = True
 
-           observations.append(observation)
+    else:
+        print("[ReAct] 실제 도구 실행")
+        result = TOOLS[tool_name](**args)
+        observation = str(result)
 
-    except Exception as e:
-        print(f"[ReAct 오류] {e}")
+        steps.append({
+            "tool": tool_name,
+            "args": args,
+            "result": observation
+        })
 
-        observation = f"도구 실행 오류: {e}"
         observations.append(observation)
 
+except Exception as e:
+    print(f"[ReAct 오류] {e}")
+    observation = f"도구 실행 오류: {e}"
+    observations.append(observation)
     # Truncator ON/OFF
     if state["flags"]["truncator"]:
         observations = list(dict.fromkeys(observations))
