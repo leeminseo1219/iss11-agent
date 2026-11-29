@@ -157,6 +157,21 @@ def abstain_node(state: AgentState):
 
 # 그래프 생성
 
+
+def route_after_react(state: AgentState):
+    if state["early_exit_triggered"]:
+        return "gate"
+    if state["step_count"] >= 6:
+        return "gate"
+    return "react"
+
+
+def route_after_gate(state: AgentState):
+    if state["abstained"]:
+        return "abstain"
+    return "end"
+
+
 def build_graph():
     graph = StateGraph(AgentState)
 
@@ -188,13 +203,6 @@ def build_graph():
 
     graph.add_edge("answer", "gate")
 
-    def route_after_react(state: AgentState):
-        if state["early_exit_triggered"]:
-            return "gate"
-        if state["step_count"] >= 6:
-            return "gate"
-        return "react"
-
     graph.add_conditional_edges(
         "react",
         route_after_react,
@@ -203,11 +211,6 @@ def build_graph():
             "gate": "gate"
         }
     )
-
-    def route_after_gate(state: AgentState):
-        if state["abstained"]:
-            return "abstain"
-        return "end"
 
     graph.add_conditional_edges(
         "gate",
@@ -221,5 +224,3 @@ def build_graph():
     graph.add_edge("abstain", END)
 
     return graph.compile()
-
-
