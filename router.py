@@ -1,3 +1,5 @@
+from prompting import chat_prompt
+
 def classify_question(question: str, tokenizer, model):
 
     # 라우터에게 질문의 처리 경로를 선택하도록 요청
