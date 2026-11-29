@@ -335,39 +335,39 @@ def react_node(state: AgentState):
     }
     
     def gate_node(state: AgentState):
-    print("[Gate] 답변 가능성 검사")
-
-    # Gate가 꺼져 있으면 검사 생략
-    if not state["flags"]["abstain_gate"]:
-        print("[Gate] 비활성화 → 검사 통과")
-        return {"abstained": False}
-
-    # 현재 질문의 처리 경로 확인
-    route = state["route"]
-    answer = state.get("answer", "")
-    observations = state.get("observations", [])
-
-    # 직접 답변 경로는 생성된 답변이 있으면 통과
-    if route == "DIRECT":
-        has_sufficient_info = bool(answer.strip())
-
-    # 도구 사용 경로는 도구 결과가 있어야 통과
-    else:
-        has_sufficient_info = (
-            bool(answer.strip()) and len(observations) > 0
+        print("[Gate] 답변 가능성 검사")
+    
+        # Gate가 꺼져 있으면 검사 생략
+        if not state["flags"]["abstain_gate"]:
+            print("[Gate] 비활성화 → 검사 통과")
+            return {"abstained": False}
+    
+        # 현재 질문의 처리 경로 확인
+        route = state["route"]
+        answer = state.get("answer", "")
+        observations = state.get("observations", [])
+    
+        # 직접 답변 경로는 생성된 답변이 있으면 통과
+        if route == "DIRECT":
+            has_sufficient_info = bool(answer.strip())
+    
+        # 도구 사용 경로는 도구 결과가 있어야 통과
+        else:
+            has_sufficient_info = (
+                bool(answer.strip()) and len(observations) > 0
+            )
+    
+        answerable, reason = check_answerability(
+            has_sufficient_info=has_sufficient_info,
+            is_tool_available=False
         )
-
-    answerable, reason = check_answerability(
-        has_sufficient_info=has_sufficient_info,
-        is_tool_available=False
-    )
-
-    print(f"[Gate] 답변 가능 여부: {answerable}, 이유: {reason}")
-
-    return {
-        "abstained": not answerable
-    }
-
+    
+        print(f"[Gate] 답변 가능 여부: {answerable}, 이유: {reason}")
+    
+        return {
+            "abstained": not answerable
+        }
+    
 
 
 # 4. 답변 불가 노드
