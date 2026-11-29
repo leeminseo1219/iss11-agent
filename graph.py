@@ -25,6 +25,9 @@ class AgentState(TypedDict):
     observations: list
     steps: list
     flags: dict
+    
+    arly_exit_triggered: bool
+    early_exit_reason: str
 
 def router_node(state: AgentState):
     flags = state["flags"]
