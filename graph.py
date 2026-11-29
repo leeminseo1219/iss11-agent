@@ -332,7 +332,9 @@ def react_node(state: AgentState):
         "early_exit_triggered": should_end,
         "early_exit_reason": reason,
         "llm_calls": state["llm_calls"] + 1
-    }def gate_node(state: AgentState):
+    }
+    
+    def gate_node(state: AgentState):
     print("[Gate] 답변 가능성 검사")
 
     # Gate가 꺼져 있으면 검사 생략
