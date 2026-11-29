@@ -13,6 +13,8 @@
 #   python prepare_corpus.py --out corpus                         # 평가 세트 기본: data/evalset.jsonl
 #   python prepare_corpus.py --out corpus --evalset data/evalset_sample.jsonl
 #   python prepare_corpus.py --check-sources --evalset data/evalset.jsonl   # source 제목 검사만
+#   python prepare_corpus.py --find 팔만대장경 소련                          # 문서 제목 후보 찾기
+#   python prepare_corpus.py --peek 소련 "한국 전쟁"                         # 제목 존재 확인 + 첫머리
 #
 # 필요 패키지: pip install datasets tokenizers
 # 네트워크: 최초 1회 스냅샷(약 1GB)·토크나이저 다운로드만 사용. 에이전트 도구는 네트워크를 쓰지 않는다.
@@ -37,6 +39,21 @@ DEFAULT_DOCS = 400
 CHUNK_MIN, CHUNK_MAX, OVERLAP = 300, 400, 50
 DISTRACTOR_MIN_CHARS, DISTRACTOR_MAX_CHARS = 800, 20000
 SEED = "iss11-corpus-v1"
+
+# 평가 세트 source 표기 → 스냅샷의 실제 문서 제목 (평가 세트는 수정하지 않고 여기서 맞춘다)
+# 2026-11-29 --peek/--find로 스냅샷에서 직접 확인한 제목. 한 표기가 문서 여러 개로 갈 수 있다.
+SOURCE_ALIASES: dict[str, list[str]] = {
+    "팔만대장경": ["고려대장경", "해인사"],
+    "경제 협력 개발 기구": ["경제협력개발기구"],
+    "소비에트 연방": ["소련"],
+    "세종 (조선)": ["세종"],
+    "6·25 전쟁": ["6.25 전쟁"],
+    "한강 (작가)": ["한강 (소설가)"],
+    "채식주의자": ["채식주의자 (소설)"],
+    "2002 FIFA 월드컵": ["2002년 FIFA 월드컵"],
+    "대한민국의 국제 연합 가입": ["유엔 안전 보장 이사회 결의 제702호", "유엔"],
+    "대조영": ["고왕"],
+}
 
 
 # ── source 제목 정규화 ───────────────────────────────────────────────────
@@ -65,10 +82,16 @@ def load_source_titles(evalset: str | None) -> list[str]:
                 continue
             q = json.loads(line)
             srcs = q.get("source") or []
+            parts = []
             for s in (srcs if isinstance(srcs, list) else [srcs]):
+                parts.extend(str(s).split(";"))  # "A (위키백과); B (위키백과)" → 문서 2개
+            for s in parts:
                 t = title_from_source(s)
-                if t and t not in titles:
-                    titles.append(t)
+                if not t:
+                    continue
+                for real in SOURCE_ALIASES.get(t, [t]):
+                    if real not in titles:
+                        titles.append(real)
     return titles
 
 
@@ -125,6 +148,38 @@ def select_documents(source_titles: list[str], n_docs: int, local_dump: str | No
     return docs, missing, seen
 
 
+def find_titles(keywords: list[str], local_dump: str | None, per_kw: int = 8) -> None:
+    """제목에 키워드가 들어간 문서 + 본문 첫머리에 키워드가 나오는 문서를 후보로 보여준다."""
+    in_title = {k: [] for k in keywords}
+    in_lead = {k: [] for k in keywords}
+    for _, title, text in iter_articles(local_dump):
+        lead = text[:200]
+        for k in keywords:
+            if k in title:
+                in_title[k].append(title)
+            elif k in lead:
+                in_lead[k].append(title)
+    for k in keywords:
+        print(f"\n[{k}]")
+        t = sorted(in_title[k], key=lambda s: (len(s), s))[:per_kw]
+        l = sorted(in_lead[k], key=lambda s: (len(s), s))[:per_kw]
+        print("  제목에 포함:", ", ".join(t) if t else "(없음)")
+        print("  본문 첫머리에 등장:", ", ".join(l) if l else "(없음)")
+
+
+
+def peek_titles(titles: list[str], local_dump: str | None, n_chars: int = 120) -> None:
+    """정확히 그 제목인 문서가 있는지와 본문 첫머리를 보여준다."""
+    want = set(titles)
+    found = {}
+    for _, title, text in iter_articles(local_dump):
+        if title in want and title not in found:
+            found[title] = " ".join(text[:n_chars].split())
+            if len(found) == len(want):
+                break
+    for t in titles:
+        print(f"\n[{t}]  " + (f"✅ {found[t]}…" if t in found else "❌ 없음"))
+
 # ── 청킹 ─────────────────────────────────────────────────────────────────
 _SENT_RE = re.compile(r"(?<=[.!?。])\s+|\n+")
 
@@ -158,9 +213,10 @@ def chunk_text(tok, text: str) -> list[str]:
 
     chunks, i, n = [], 0, len(sents)
     while i < n:
-        j, total = i, 0
-        while j < n and (total + lens[j] <= CHUNK_MAX or j == i):
-            total += lens[j]
+        # 문장을 하나씩 붙이되, 이어 붙인 실제 문자열의 토큰 수로 상한을 검사한다
+        # (BPE는 문장별 토큰 수의 합과 이어 붙인 문자열의 토큰 수가 다를 수 있음)
+        j = i + 1
+        while j < n and _ntok(tok, " ".join(sents[i:j + 1])) <= CHUNK_MAX:
             j += 1
         chunks.append(" ".join(sents[i:j]))
         if j >= n:
@@ -190,9 +246,20 @@ def main(argv=None):
     ap.add_argument("--evalset", default="data/evalset.jsonl")
     ap.add_argument("--docs", type=int, default=DEFAULT_DOCS)
     ap.add_argument("--check-sources", action="store_true", help="source 제목이 스냅샷에 있는지만 검사")
+    ap.add_argument("--find", nargs="+", default=None, metavar="키워드",
+                    help="스냅샷에서 키워드가 들어간 문서 제목 후보 찾기 (source 제목 고칠 때)")
+    ap.add_argument("--peek", nargs="+", default=None, metavar="제목",
+                    help="정확한 제목의 문서가 있는지 + 본문 첫머리 보기")
     ap.add_argument("--local-dump", default=None, help="(테스트용) {id,title,text} jsonl")
     ap.add_argument("--tokenizer-file", default=None, help="(테스트용) tokenizer.json 경로")
     args = ap.parse_args(argv)
+
+    if args.find:
+        find_titles(args.find, args.local_dump)
+        return
+    if args.peek:
+        peek_titles(args.peek, args.local_dump)
+        return
 
     if not Path(args.evalset).exists():
         print(f"⚠️  평가 세트 없음: {args.evalset} → source 없이 방해 문서만으로 생성합니다.")
@@ -233,6 +300,7 @@ def main(argv=None):
                          "avg": round(sum(tok_lens) / len(tok_lens), 1) if tok_lens else 0,
                          "max_seen": max(tok_lens) if tok_lens else 0},
         "source_titles": titles, "missing_sources": missing,
+        "source_aliases": SOURCE_ALIASES,
         "doc_titles": [d[1] for d in docs],
         "chunks_sha256": digest,
     }

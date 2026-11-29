@@ -34,15 +34,17 @@ with tempfile.TemporaryDirectory() as d:
         with (d / f"dump_{name}.jsonl").open("w", encoding="utf-8") as f:
             for a in order:
                 f.write(json.dumps(a, ensure_ascii=False) + "\n")
-    tk = Tokenizer(models.BPE(unk_token="[UNK]"))
-    tk.pre_tokenizer = pre_tokenizers.Whitespace()
-    tk.train_from_iterator((a["text"] for a in arts), trainers.BpeTrainer(vocab_size=800, special_tokens=["[UNK]"]))
+    # Qwen과 같은 바이트 수준 BPE (문장별 토큰 수의 합 ≠ 이어 붙인 문자열의 토큰 수)
+    tk = Tokenizer(models.BPE())
+    tk.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
+    tk.train_from_iterator((a["text"] for a in arts), trainers.BpeTrainer(
+        vocab_size=2000, initial_alphabet=pre_tokenizers.ByteLevel.alphabet()))
     tk.save(str(d / "tok.json"))
 
     ev = d / "ev.jsonl"
     ev.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in [
         {"qid": "q1", "question": "?", "gold": "목성", "qtype": "fact", "source": "https://ko.wikipedia.org/wiki/%EB%AA%A9%EC%84%B1"},
-        {"qid": "q2", "question": "?", "gold": "서울", "qtype": "fact", "source": "서울특별시 (위키백과)"},
+        {"qid": "q2", "question": "?", "gold": "서울", "qtype": "multihop", "source": "서울특별시 (위키백과); 목성 (위키백과)"},
         {"qid": "q3", "question": "?", "gold": "x", "qtype": "fact", "source": "없는문서"},
         {"qid": "q4", "question": "?", "gold": "답할 수 없음", "qtype": "unanswerable", "source": ""},
     ]), encoding="utf-8")
@@ -51,6 +53,11 @@ with tempfile.TemporaryDirectory() as d:
     check("URL → 제목", pc.title_from_source("https://ko.wikipedia.org/wiki/%EB%AA%A9%EC%84%B1") == "목성")
     check("'(위키백과)' 제거", pc.title_from_source("서울특별시 (위키백과)") == "서울특별시")
     check("빈 값 → None", pc.title_from_source("") is None)
+    check("';'로 여러 문서", pc.load_source_titles(str(ev)) == ["목성", "서울특별시", "없는문서"])
+    ev2 = d / "ev2.jsonl"
+    ev2.write_text(json.dumps({"qid": "q1", "question": "?", "gold": "x", "qtype": "fact",
+                               "source": "팔만대장경 (위키백과); 6·25 전쟁 (위키백과)"}, ensure_ascii=False), encoding="utf-8")
+    check("표기 변환표 적용", pc.load_source_titles(str(ev2)) == ["고려대장경", "해인사", "6.25 전쟁"])
 
     print("── 코퍼스 생성 ──")
     common = ["--evalset", str(ev), "--tokenizer-file", str(d / "tok.json"), "--docs", "40"]
