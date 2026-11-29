@@ -84,7 +84,8 @@ def get_transformers():
     model = AutoModelForCausalLM.from_pretrained(
         model_id,
         quantization_config=quant_config,
-        device_map="auto"
+        device_map="auto",
+        dtype=torch.float16,
     )
 
     return tokenizer, model
