@@ -157,6 +157,7 @@ def abstain_node(state: AgentState):
 
 # 그래프 생성
 
+
 def build_graph():
     graph = StateGraph(AgentState)
 
@@ -185,6 +186,7 @@ def build_graph():
             "abstain": "abstain"
         }
     )
+
     graph.add_edge("answer", "gate")
 
     def route_after_react(state: AgentState):
