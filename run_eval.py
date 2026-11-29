@@ -128,6 +128,9 @@ def main(argv=None):
     ap.add_argument("--allow-non-t4", action="store_true", help="T4 검사 생략 (측정값 보고 금지)")
     args = ap.parse_args(argv)
 
+    # 설계 코드가 get_llm(os.environ.get("ISS11_LLM", "mock"))로 같은 모드를 쓰도록 알려준다
+    os.environ["ISS11_LLM"] = "transformers" if args.llm == "transformers" else "mock"
+
     out_path = Path(args.out or f"results/{args.config}_run{args.run}.jsonl")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     if out_path.exists() and not args.resume:
@@ -197,6 +200,11 @@ def main(argv=None):
                 pred, abstained, route, escalated, steps = "", False, None, False, 0
                 counts = counter.stats() if counter else {
                     "llm_calls": 0, "in_tokens": 0, "out_tokens": 0, "max_ctx_tokens": 0}
+
+            # 실제 모델로 실행했는데 호출이 0회면 가짜 모델(mock)이 쓰인 것 → 측정값 무효로 표시
+            # (단, 라우터 없이 바로 기권하는 경로는 없으므로 정상 실행이면 최소 1회는 호출된다)
+            if counter and error is None and counts["llm_calls"] == 0:
+                error = "LLM 호출 0회: 실제 모델이 쓰이지 않음 (ISS11_LLM / get_llm 경로 확인)"
 
             row = {
                 "config": args.config, "run": args.run,
