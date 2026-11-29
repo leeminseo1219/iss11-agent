@@ -1,3 +1,5 @@
+from prompting import chat_prompt
+
 import json
 from tools import TOOLS
 
@@ -82,11 +84,7 @@ def generate_final_answer(question, observations, tokenizer, model):
         }
     ]
 
-    prompt = tokenizer.apply_chat_template(
-        messages,
-        tokenize=False,
-        add_generation_prompt=True
-    )
+    chat_prompt(messages)
 
     inputs = tokenizer(
         prompt,
@@ -195,11 +193,7 @@ tool을 "none"으로 선택해.
         }
     ]
 
-    prompt = tokenizer.apply_chat_template(
-        messages,
-        tokenize=False,
-        add_generation_prompt=True
-    )
+   chat_prompt(messages)
 
     inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
 
