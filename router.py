@@ -67,11 +67,7 @@ UNANSWERABLE
         }
     ]
 
-    prompt = tokenizer.apply_chat_template(
-        messages,
-        tokenize=False,
-        add_generation_prompt=True
-    )
+    prompt = chat_prompt(messages)
 
     inputs = tokenizer(
         prompt,
