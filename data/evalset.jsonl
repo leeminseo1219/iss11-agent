@@ -1,0 +1,120 @@
+{"qid": "q001", "question": "만유인력의 법칙을 정립한 과학자는?", "gold": ["뉴턴", "아이작 뉴턴"], "qtype": "fact", "route_gold": "DIRECT", "source": "아이작 뉴턴 (위키백과)"}
+{"qid": "q002", "question": "환율은 1달러=1400원, 1유로=1500원, 1엔=9원, 1위안=190원 기준으로 계산한다. 280000원은 몇 달러인가?", "gold": "200", "qtype": "calc", "route_gold": "SINGLE_TOOL", "source": "환율 (위키백과)"}
+{"qid": "q003", "question": "2050년 FIFA 월드컵 우승 국가는?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q004", "question": "어제 한강에 내린 빗방울의 총 개수는?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q005", "question": "연이율 5% 단리로 200만 원을 3년간 예금하면 이자는 몇 원인가?", "gold": "300000", "qtype": "calc", "route_gold": "SINGLE_TOOL", "source": "이자 (위키백과)"}
+{"qid": "q006", "question": "팔만대장경이 보관된 사찰은?", "gold": "해인사", "qtype": "fact", "route_gold": "SINGLE_TOOL", "source": "팔만대장경 (위키백과)"}
+{"qid": "q007", "question": "연이율 5% 복리로 100만 원을 2년간 예금하면 원리금은 몇 원인가?", "gold": "1102500", "qtype": "calc", "route_gold": "SINGLE_TOOL", "source": "복리 (위키백과)"}
+{"qid": "q008", "question": "환율은 1달러=1400원, 1유로=1500원, 1엔=9원, 1위안=190원 기준으로 계산한다. 38000원은 몇 위안인가?", "gold": "200", "qtype": "calc", "route_gold": "SINGLE_TOOL", "source": "환율 (위키백과)"}
+{"qid": "q009", "question": "2035년 마지막 거래일의 코스피 종가는?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q010", "question": "달에 사는 토끼의 평균 수명은?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q011", "question": "1988 서울 올림픽 개막 당시 대한민국 대통령은?", "gold": "노태우", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "1988년 하계 올림픽 (위키백과); 노태우 (위키백과)"}
+{"qid": "q012", "question": "『모나리자』를 그린 화가의 출생지가 현재 속한 나라의 수도는?", "gold": "로마", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "레오나르도 다 빈치 (위키백과); 이탈리아 (위키백과)"}
+{"qid": "q013", "question": "환율은 1달러=1400원, 1유로=1500원, 1엔=9원, 1위안=190원 기준으로 계산한다. 15달러와 10유로를 합치면 몇 원인가?", "gold": "36000", "qtype": "calc", "route_gold": "FULL_REACT", "source": "환율 (위키백과)"}
+{"qid": "q014", "question": "대한민국이 OECD에 가입한 연도는?", "gold": "1996", "qtype": "fact", "route_gold": "SINGLE_TOOL", "source": "경제 협력 개발 기구 (위키백과)"}
+{"qid": "q015", "question": "금의 원소 기호는?", "gold": "Au", "qtype": "fact", "route_gold": "DIRECT", "source": "금 (위키백과)"}
+{"qid": "q016", "question": "제2차 세계 대전 종전 연도와 아폴로 11호 달 착륙 연도의 차이(년)는?", "gold": "24", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "제2차 세계 대전 (위키백과); 아폴로 11호 (위키백과)"}
+{"qid": "q017", "question": "환율은 1달러=1400원, 1유로=1500원, 1엔=9원, 1위안=190원 기준으로 계산한다. 3000엔은 몇 원인가?", "gold": "27000", "qtype": "calc", "route_gold": "SINGLE_TOOL", "source": "환율 (위키백과)"}
+{"qid": "q018", "question": "2100년 지구 평균 기온은 정확히 몇 도인가?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q019", "question": "리눅스 커널 창시자의 출신 국가의 수도는?", "gold": "헬싱키", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "리누스 토르발스 (위키백과); 핀란드 (위키백과)"}
+{"qid": "q020", "question": "직지심체요절이 현재 소장된 도서관이 있는 도시는?", "gold": "파리", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "직지심체요절 (위키백과); 프랑스 국립도서관 (위키백과)"}
+{"qid": "q021", "question": "『파우스트』의 작가는?", "gold": ["괴테", "요한 볼프강 폰 괴테"], "qtype": "fact", "route_gold": "DIRECT", "source": "요한 볼프강 폰 괴테 (위키백과)"}
+{"qid": "q022", "question": "베를린 장벽 붕괴 연도와 소련 해체 연도의 차이(년)는?", "gold": "2", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "베를린 장벽 (위키백과); 소비에트 연방 (위키백과)"}
+{"qid": "q023", "question": "다음 주 로또 1등 당첨 번호 6개는?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q024", "question": "아인슈타인이 노벨 화학상을 받은 연도는?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q025", "question": "『돈키호테』의 작가는?", "gold": ["세르반테스", "미겔 데 세르반테스"], "qtype": "fact", "route_gold": "DIRECT", "source": "미겔 데 세르반테스 (위키백과)"}
+{"qid": "q026", "question": "훈민정음이 반포된 연도는?", "gold": "1446", "qtype": "fact", "route_gold": "DIRECT", "source": "훈민정음 (위키백과)"}
+{"qid": "q027", "question": "『게르니카』를 그린 화가의 출생 국가의 수도는?", "gold": "마드리드", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "파블로 피카소 (위키백과); 스페인 (위키백과)"}
+{"qid": "q028", "question": "석굴암이 있는 산의 해발고도(m)는?", "gold": "745", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "석굴암 (위키백과); 토함산 (위키백과)"}
+{"qid": "q029", "question": "『변신』의 작가는?", "gold": ["카프카", "프란츠 카프카"], "qtype": "fact", "route_gold": "DIRECT", "source": "프란츠 카프카 (위키백과)"}
+{"qid": "q030", "question": "환율은 1달러=1400원, 1유로=1500원, 1엔=9원, 1위안=190원 기준으로 계산한다. 120달러는 몇 원인가?", "gold": "168000", "qtype": "calc", "route_gold": "SINGLE_TOOL", "source": "환율 (위키백과)"}
+{"qid": "q031", "question": "인류가 처음 달에 착륙한 우주 임무의 이름은?", "gold": ["아폴로 11호", "아폴로 11"], "qtype": "fact", "route_gold": "DIRECT", "source": "아폴로 11호 (위키백과)"}
+{"qid": "q032", "question": "월드와이드웹을 발명한 사람이 당시 근무하던 연구기관이 있는 도시는?", "gold": "제네바", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "팀 버너스리 (위키백과); 유럽 입자 물리 연구소 (위키백과)"}
+{"qid": "q033", "question": "임진왜란 당시 조선의 왕의 묘호는?", "gold": "선조", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "임진왜란 (위키백과); 선조 (조선) (위키백과)"}
+{"qid": "q034", "question": "『어린 왕자』 작가가 국적을 가진 나라의 수도는?", "gold": "파리", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "앙투안 드 생텍쥐페리 (위키백과); 프랑스 (위키백과)"}
+{"qid": "q035", "question": "『햄릿』 작가의 출생 국가의 수도는?", "gold": "런던", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "윌리엄 셰익스피어 (위키백과); 잉글랜드 (위키백과)"}
+{"qid": "q036", "question": "자바(Java) 언어를 만든 사람은?", "gold": "제임스 고슬링", "qtype": "fact", "route_gold": "SINGLE_TOOL", "source": "제임스 고슬링 (위키백과)"}
+{"qid": "q037", "question": "『죄와 벌』 작가가 태어난 도시는?", "gold": "모스크바", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "죄와 벌 (위키백과); 표도르 도스토옙스키 (위키백과)"}
+{"qid": "q038", "question": "고려를 건국한 사람은?", "gold": "왕건", "qtype": "fact", "route_gold": "SINGLE_TOOL", "source": "태조 (고려) (위키백과)"}
+{"qid": "q039", "question": "훈민정음 반포 연도와 임진왜란 시작 연도의 차이(년)는?", "gold": "146", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "훈민정음 (위키백과); 임진왜란 (위키백과)"}
+{"qid": "q040", "question": "파이썬 프로그래밍 언어를 만든 사람은?", "gold": ["귀도 반 로섬", "귀도 반 로썸"], "qtype": "fact", "route_gold": "SINGLE_TOOL", "source": "귀도 반 로섬 (위키백과)"}
+{"qid": "q041", "question": "제주도에서 가장 높은 산의 해발고도(m)는?", "gold": "1947", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "한라산 (위키백과)"}
+{"qid": "q042", "question": "세종대왕의 아버지의 묘호는?", "gold": "태종", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "세종 (조선) (위키백과); 태종 (조선) (위키백과)"}
+{"qid": "q043", "question": "한국 전쟁 발발 연도와 휴전 협정 체결 연도의 차이(년)는?", "gold": "3", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "6·25 전쟁 (위키백과)"}
+{"qid": "q044", "question": "베를린 장벽이 붕괴된 연도는?", "gold": "1989", "qtype": "fact", "route_gold": "DIRECT", "source": "베를린 장벽 (위키백과)"}
+{"qid": "q045", "question": "조선 건국 연도와 임진왜란 시작 연도의 차이(년)는?", "gold": "200", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "조선 (위키백과); 임진왜란 (위키백과)"}
+{"qid": "q046", "question": "한글을 창제한 왕의 재위 마지막 해는?", "gold": "1450", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "세종 (조선) (위키백과)"}
+{"qid": "q047", "question": "소련이 공식 해체된 연도는?", "gold": "1991", "qtype": "fact", "route_gold": "DIRECT", "source": "소비에트 연방 (위키백과)"}
+{"qid": "q048", "question": "한글을 창제한 왕이 즉위한 연도는?", "gold": "1418", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "세종 (조선) (위키백과)"}
+{"qid": "q049", "question": "2035년 8월 15일 서울의 최고 기온은?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q050", "question": "셰익스피어의 소실된 희곡 『사랑의 승리』의 마지막 대사는?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q051", "question": "대한민국 헌법이 제정된 연도는?", "gold": "1948", "qtype": "fact", "route_gold": "DIRECT", "source": "대한민국 헌법 (위키백과)"}
+{"qid": "q052", "question": "태양계에서 가장 큰 행성은?", "gold": "목성", "qtype": "fact", "route_gold": "DIRECT", "source": "목성 (위키백과)"}
+{"qid": "q053", "question": "경복궁을 창건한 왕이 즉위한 연도는?", "gold": "1392", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "경복궁 (위키백과); 태조 (조선) (위키백과)"}
+{"qid": "q054", "question": "시속 80km로 3시간 30분 동안 이동하면 거리는 몇 km인가?", "gold": "280", "qtype": "calc", "route_gold": "SINGLE_TOOL", "source": "속력 (위키백과)"}
+{"qid": "q055", "question": "대한민국 국보 제1호는?", "gold": "숭례문", "qtype": "fact", "route_gold": "DIRECT", "source": "숭례문 (위키백과)"}
+{"qid": "q056", "question": "상대성이론을 발표한 물리학자는 몇 년도 노벨 물리학상 수상자인가?", "gold": "1921", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "알베르트 아인슈타인 (위키백과)"}
+{"qid": "q057", "question": "거기까지 가는 데 몇 분 걸려?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q058", "question": "대한민국 초대 대통령이 태어난 도(道)는?", "gold": "황해도", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "이승만 (위키백과)"}
+{"qid": "q059", "question": "임진왜란이 시작된 연도는?", "gold": "1592", "qtype": "fact", "route_gold": "DIRECT", "source": "임진왜란 (위키백과)"}
+{"qid": "q060", "question": "제가 어젯밤 꾼 꿈의 내용은?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q061", "question": "한국인 최초 노벨 문학상 수상자의 작품 중 2016년 맨부커 인터내셔널상을 받은 작품은?", "gold": "채식주의자", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "한강 (작가) (위키백과); 채식주의자 (위키백과)"}
+{"qid": "q062", "question": "베를린 장벽이 붕괴된 해의 서독 총리는?", "gold": "헬무트 콜", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "베를린 장벽 (위키백과); 헬무트 콜 (위키백과)"}
+{"qid": "q063", "question": "DNA 이중나선 구조 논문이 발표된 연도는?", "gold": "1953", "qtype": "fact", "route_gold": "SINGLE_TOOL", "source": "DNA (위키백과)"}
+{"qid": "q064", "question": "2002 FIFA 월드컵 우승국의 수도는?", "gold": "브라질리아", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "2002 FIFA 월드컵 (위키백과); 브라질리아 (위키백과)"}
+{"qid": "q065", "question": "『별이 빛나는 밤』을 그린 화가는?", "gold": ["반 고흐", "빈센트 반 고흐"], "qtype": "fact", "route_gold": "SINGLE_TOOL", "source": "별이 빛나는 밤 (위키백과)"}
+{"qid": "q066", "question": "제2차 세계 대전이 끝난 연도는?", "gold": "1945", "qtype": "fact", "route_gold": "DIRECT", "source": "제2차 세계 대전 (위키백과)"}
+{"qid": "q067", "question": "소련 해체 당시 마지막 최고 지도자는?", "gold": "미하일 고르바초프", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "소비에트 연방 (위키백과); 미하일 고르바초프 (위키백과)"}
+{"qid": "q068", "question": "성인 인체를 이루는 뼈의 개수는?", "gold": "206", "qtype": "fact", "route_gold": "DIRECT", "source": "뼈 (위키백과)"}
+{"qid": "q069", "question": "2018 동계 올림픽 개최 도시가 속한 도(道)는?", "gold": ["강원도", "강원특별자치도"], "qtype": "multihop", "route_gold": "FULL_REACT", "source": "2018년 동계 올림픽 (위키백과); 평창군 (위키백과)"}
+{"qid": "q070", "question": "지구에서 가장 넓은 대양은?", "gold": "태평양", "qtype": "fact", "route_gold": "DIRECT", "source": "태평양 (위키백과)"}
+{"qid": "q071", "question": "직지심체요절이 금속활자로 인쇄된 연도는?", "gold": "1377", "qtype": "fact", "route_gold": "SINGLE_TOOL", "source": "직지심체요절 (위키백과)"}
+{"qid": "q072", "question": "한강의 공식 발원지가 있는 도(道)는?", "gold": ["강원도", "강원특별자치도"], "qtype": "multihop", "route_gold": "FULL_REACT", "source": "한강 (위키백과); 검룡소 (위키백과)"}
+{"qid": "q073", "question": "근대 올림픽 제1회 대회 개최지가 속한 나라의 수도는?", "gold": "아테네", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "1896년 하계 올림픽 (위키백과)"}
+{"qid": "q074", "question": "일본의 수도는?", "gold": "도쿄", "qtype": "fact", "route_gold": "DIRECT", "source": "일본 (위키백과)"}
+{"qid": "q075", "question": "아폴로 11호 선장이 태어난 미국의 주는?", "gold": "오하이오", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "닐 암스트롱 (위키백과)"}
+{"qid": "q076", "question": "제 어머니가 어제 드신 점심 메뉴는?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q077", "question": "광개토대왕이 가장 좋아한 음식은?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q078", "question": "내일 우리 반에서 가장 먼저 지각할 학생의 이름은?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q079", "question": "우리 팀장님의 올해 연봉은 얼마인가?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q080", "question": "2002 FIFA 월드컵을 한국과 공동 개최한 나라는?", "gold": "일본", "qtype": "fact", "route_gold": "DIRECT", "source": "2002 FIFA 월드컵 (위키백과)"}
+{"qid": "q081", "question": "환율은 1달러=1400원, 1유로=1500원, 1엔=9원, 1위안=190원 기준으로 계산한다. 150000원은 몇 유로인가?", "gold": "100", "qtype": "calc", "route_gold": "SINGLE_TOOL", "source": "환율 (위키백과)"}
+{"qid": "q082", "question": "이순신 장군이 전사한 해전이 벌어진 연도는?", "gold": "1598", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "노량 해전 (위키백과)"}
+{"qid": "q083", "question": "세종대왕이 사용한 스마트폰 기종은?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q084", "question": "면적이 가장 큰 나라는?", "gold": "러시아", "qtype": "fact", "route_gold": "DIRECT", "source": "러시아 (위키백과)"}
+{"qid": "q085", "question": "대한민국의 수도는?", "gold": "서울", "qtype": "fact", "route_gold": "DIRECT", "source": "서울특별시 (위키백과)"}
+{"qid": "q086", "question": "대한민국 제3공화국의 우주비행사 1호의 이름은?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q087", "question": "이순신 장군이 트위터에 처음 올린 글은?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q088", "question": "임진왜란 당시 일본의 최고 권력자는?", "gold": "도요토미 히데요시", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "임진왜란 (위키백과); 도요토미 히데요시 (위키백과)"}
+{"qid": "q089", "question": "지금 이 순간 지구에서 숨 쉬는 사람의 정확한 수는?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q090", "question": "2007년 최초의 아이폰을 발표할 당시 애플의 CEO는?", "gold": "스티브 잡스", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "아이폰 (위키백과); 스티브 잡스 (위키백과)"}
+{"qid": "q091", "question": "화성에 있는 대한민국 대사관의 주소는?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q092", "question": "환율은 1달러=1400원, 1유로=1500원, 1엔=9원, 1위안=190원 기준으로 계산한다. 2000엔과 100위안을 합치면 몇 원인가?", "gold": "37000", "qtype": "calc", "route_gold": "FULL_REACT", "source": "환율 (위키백과)"}
+{"qid": "q093", "question": "환율은 1달러=1400원, 1유로=1500원, 1엔=9원, 1위안=190원 기준으로 계산한다. 800위안은 몇 원인가?", "gold": "152000", "qtype": "calc", "route_gold": "SINGLE_TOOL", "source": "환율 (위키백과)"}
+{"qid": "q094", "question": "정가 20000원인 상품을 25% 할인하면 판매가는 몇 원인가?", "gold": "15000", "qtype": "calc", "route_gold": "SINGLE_TOOL", "source": "할인 (위키백과)"}
+{"qid": "q095", "question": "세종대왕의 이름(휘)은?", "gold": "이도", "qtype": "fact", "route_gold": "DIRECT", "source": "세종 (조선) (위키백과)"}
+{"qid": "q096", "question": "한국인 최초 노벨상 수상자가 받은 부문은?", "gold": ["노벨 평화상", "평화상", "평화"], "qtype": "multihop", "route_gold": "FULL_REACT", "source": "김대중 (위키백과); 노벨상 (위키백과)"}
+{"qid": "q097", "question": "제가 지금 입고 있는 옷의 색깔은?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q098", "question": "상대성이론을 발표한 물리학자의 출생 국가의 수도는?", "gold": "베를린", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "알베르트 아인슈타인 (위키백과); 독일 (위키백과)"}
+{"qid": "q099", "question": "대한민국의 유엔 가입 연도와 OECD 가입 연도의 차이(년)는?", "gold": "5", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "대한민국의 국제 연합 가입 (위키백과); 경제 협력 개발 기구 (위키백과)"}
+{"qid": "q100", "question": "수원 화성이 완공된 연도는?", "gold": "1796", "qtype": "fact", "route_gold": "SINGLE_TOOL", "source": "수원 화성 (위키백과)"}
+{"qid": "q101", "question": "세계에서 가장 높은 산은?", "gold": ["에베레스트", "에베레스트산"], "qtype": "fact", "route_gold": "DIRECT", "source": "에베레스트산 (위키백과)"}
+{"qid": "q102", "question": "1900년에 개봉한 넷플릭스 오리지널 영화 중 가장 흥행한 작품은?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q103", "question": "그 사람이 태어난 해는 언제야?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q104", "question": "원주율을 소수점 아래 둘째 자리까지 나타내면?", "gold": "3.14", "qtype": "fact", "route_gold": "DIRECT", "source": "원주율 (위키백과)"}
+{"qid": "q105", "question": "마이크로소프트를 빌 게이츠와 공동 창업한 사람의 출생 연도는?", "gold": "1953", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "마이크로소프트 (위키백과); 폴 앨런 (위키백과)"}
+{"qid": "q106", "question": "2002 FIFA 월드컵 당시 한국 대표팀 감독의 국적은?", "gold": "네덜란드", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "2002 FIFA 월드컵 (위키백과); 거스 히딩크 (위키백과)"}
+{"qid": "q107", "question": "프랑스의 수도는?", "gold": "파리", "qtype": "fact", "route_gold": "DIRECT", "source": "프랑스 (위키백과)"}
+{"qid": "q108", "question": "팔만대장경이 보관된 사찰이 있는 산은?", "gold": "가야산", "qtype": "multihop", "route_gold": "FULL_REACT", "source": "팔만대장경 (위키백과); 해인사 (위키백과)"}
+{"qid": "q109", "question": "티라노사우루스가 마지막으로 낸 울음소리의 주파수는?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q110", "question": "환율은 1달러=1400원, 1유로=1500원, 1엔=9원, 1위안=190원 기준으로 계산한다. 45000원은 몇 엔인가?", "gold": "5000", "qtype": "calc", "route_gold": "SINGLE_TOOL", "source": "환율 (위키백과)"}
+{"qid": "q111", "question": "호주의 수도는?", "gold": "캔버라", "qtype": "fact", "route_gold": "DIRECT", "source": "캔버라 (위키백과)"}
+{"qid": "q112", "question": "그 영화 감독이 누구였지?", "gold": "답할 수 없음", "qtype": "unanswerable", "route_gold": "UNANSWERABLE", "source": ""}
+{"qid": "q113", "question": "철의 원소 기호는?", "gold": "Fe", "qtype": "fact", "route_gold": "DIRECT", "source": "철 (위키백과)"}
+{"qid": "q114", "question": "경복궁이 창건된 연도는?", "gold": "1395", "qtype": "fact", "route_gold": "SINGLE_TOOL", "source": "경복궁 (위키백과)"}
+{"qid": "q115", "question": "대한민국이 유엔(UN)에 가입한 연도는?", "gold": "1991", "qtype": "fact", "route_gold": "SINGLE_TOOL", "source": "대한민국의 국제 연합 가입 (위키백과)"}
+{"qid": "q116", "question": "발해를 건국한 사람은?", "gold": "대조영", "qtype": "fact", "route_gold": "SINGLE_TOOL", "source": "대조영 (위키백과)"}
+{"qid": "q117", "question": "반지름이 7인 원의 넓이는? (π=3.14)", "gold": "153.86", "qtype": "calc", "route_gold": "SINGLE_TOOL", "source": "원 (기하학) (위키백과)"}
+{"qid": "q118", "question": "물의 화학식은?", "gold": ["H2O", "H₂O"], "qtype": "fact", "route_gold": "DIRECT", "source": "물 (위키백과)"}
+{"qid": "q119", "question": "한라산이 있는 섬은?", "gold": "제주도", "qtype": "fact", "route_gold": "DIRECT", "source": "한라산 (위키백과)"}
+{"qid": "q120", "question": "환율은 1달러=1400원, 1유로=1500원, 1엔=9원, 1위안=190원 기준으로 계산한다. 50유로는 몇 원인가?", "gold": "75000", "qtype": "calc", "route_gold": "SINGLE_TOOL", "source": "환율 (위키백과)"}
