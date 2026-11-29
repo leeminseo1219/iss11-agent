@@ -185,7 +185,12 @@ def select_tool(question, observations, tokenizer, model):
 이전 관찰 결과:
 {observations}
 
-다음에 실행할 도구를 선택해.
+다음에 실행할 도구를 선택해
+
+이전 도구 실행 결과만으로 질문에 충분히 답할 수 있다면
+tool을 "none"으로 선택해.
+추가 정보가 필요하면 다음 도구를 선택해.
+
 """
         }
     ]
@@ -222,6 +227,9 @@ def select_tool(question, observations, tokenizer, model):
 
     tool_name = result.get("tool")
     args = result.get("args", {})
+
+    if tool_name == "none":
+    return "none", {}
 
     if tool_name not in TOOLS:
         raise ValueError(f"잘못된 도구 선택: {tool_name}")
