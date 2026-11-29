@@ -58,13 +58,96 @@ def router_node(state: AgentState):
 
 
 
-# 2. 답변 생성 노드 (현재는 테스트용)
-def answer_node(state: AgentState):
-    print("[Answer] 답변 생성")
+def generate_final_answer(question, observations, tokenizer, model):
+    messages = [
+        {
+            "role": "system",
+            "content": """
+너는 도구 실행 결과를 바탕으로 사용자에게 답변하는 AI야.
+도구 결과에 있는 정보만 사용해서 정확하고 자연스럽게 답변해.
+모르는 내용은 지어내지 마.
+한국어로 간결하게 답변해.
+"""
+        },
+        {
+            "role": "user",
+            "content": f"""
+질문: {question}
+
+도구 실행 결과:
+{observations}
+
+위 결과를 바탕으로 질문에 답해 줘.
+"""
+        }
+    ]
+
+    prompt = tokenizer.apply_chat_template(
+        messages,
+        tokenize=False,
+        add_generation_prompt=True
+    )
+
+    inputs = tokenizer(
+        prompt,
+        return_tensors="pt"
+    ).to(model.device)
+
+    outputs = model.generate(
+        **inputs,
+        max_new_tokens=256,
+        do_sample=False
+    )
+
+    input_length = inputs["input_ids"].shape[-1]
+
+    answer = tokenizer.decode(
+        outputs[0][input_length:],
+        skip_special_tokens=True
+    ).strip()
+
     return {
-        "answer": "테스트 답변입니다."
+        "answer": answer,
+        "llm_calls": 1,
+        "in_tokens": input_length,
+        "out_tokens": outputs.shape[-1] - input_length
     }
 
+
+def answer_node(state: AgentState):
+    print("[Answer] 최종 답변 생성")
+
+    tokenizer, model = get_transformers()
+
+    result = generate_final_answer(
+        state["question"],
+        state.get("observations", []),
+        tokenizer,
+        model
+    )
+
+    return {
+        "answer": result["answer"],
+        "llm_calls": state["llm_calls"] + result["llm_calls"]
+    }
+
+
+def finalize_node(state: AgentState):
+    print("[Finalize] 도구 결과 기반 최종 답변 생성")
+
+    tokenizer, model = get_transformers()
+
+    result = generate_final_answer(
+        state["question"],
+        state.get("observations", []),
+        tokenizer,
+        model
+    )
+
+    return {
+        "answer": result["answer"],
+        "llm_calls": state["llm_calls"] + result["llm_calls"]
+    }
 
 def select_tool(question, observations, tokenizer, model):
     """질문과 기존 관찰 결과를 바탕으로 실행할 도구 선택"""
@@ -276,19 +359,15 @@ def abstain_node(state: AgentState):
 
 # 그래프 생성
 
-def route_after_react(state: AgentState):
-    # SINGLE_TOOL은 도구 한 번 실행 후 종료
-    if state["route"] == "SINGLE_TOOL":
-        return "gate"
+def route_after_gate(state: AgentState):
+    if state["abstained"]:
+        return "abstain"
 
-    if state["early_exit_triggered"]:
-        return "gate"
+    if state["route"] == "DIRECT":
+        return "end"
 
-    if state["step_count"] >= 6:
-        return "gate"
-
-    return "react"
-
+    return "finalize"
+    
 def build_graph():
     graph = StateGraph(AgentState)
 
@@ -297,6 +376,7 @@ def build_graph():
     graph.add_node("react", react_node)
     graph.add_node("gate", gate_node)
     graph.add_node("abstain", abstain_node)
+    graph.add_node("finalize", finalize_node)
 
     graph.set_entry_point("router")
 
@@ -334,10 +414,11 @@ def build_graph():
         route_after_gate,
         {
             "abstain": "abstain",
+            "finalize": "finalize",
             "end": END
         }
     )
 
-    graph.add_edge("abstain", END)
+    graph.add_edge("finalize", END)
 
     return graph.compile()
