@@ -241,6 +241,7 @@ tool을 "none"으로 선택해.
 
 
 
+
 def react_node(state: AgentState):
     print("[ReAct] 도구 및 추론 실행")
 
@@ -249,8 +250,9 @@ def react_node(state: AgentState):
     steps = state.get("steps", [])
 
     tokenizer, model = get_transformers()
+    no_more_tools = False
 
-    # LLM이 다음 도구와 인자 선택
+    # LLM이 다음 도구 선택
     try:
         tool_name, args = select_tool(
             state["question"],
@@ -262,21 +264,27 @@ def react_node(state: AgentState):
         print(f"[Tool Selection] 선택된 도구: {tool_name}")
         print(f"[Tool Selection] 인자: {args}")
 
-        # 실제 도구 실행
-        result = TOOLS[tool_name](**args)
+        # 더 이상 실행할 도구가 없는 경우
+        if tool_name == "none":
+            print("[ReAct] 추가 도구 실행 불필요")
+            no_more_tools = True
 
-        observation = str(result)
+        else:
+            # 실제 도구 실행
+            result = TOOLS[tool_name](**args)
+            observation = str(result)
 
-        steps.append({
-            "tool": tool_name,
-            "args": args,
-            "result": observation
-        })
+            steps.append({
+                "tool": tool_name,
+                "args": args,
+                "result": observation
+            })
 
-        observations.append(observation)
+            observations.append(observation)
 
     except Exception as e:
         print(f"[ReAct 오류] {e}")
+
         observation = f"도구 실행 오류: {e}"
         observations.append(observation)
 
@@ -291,16 +299,22 @@ def react_node(state: AgentState):
     else:
         print("[Truncator] 비활성화 → 원본 유지")
 
+    # Context 토큰 추정
     max_ctx_tokens = estimate_context_tokens(observations)
 
     # Early Exit ON/OFF
-    if state["flags"]["early_exit"]:
+    if no_more_tools:
+        should_end = True
+        reason = "SUFFICIENT_INFO"
+
+    elif state["flags"]["early_exit"]:
         should_end, reason = should_stop(
             is_final=False,
             step_count=step_count,
-            has_useful_info=len(observations) > 0,
+            has_useful_info=False,
             max_steps=6
         )
+
     else:
         should_end = False
         reason = "DISABLED"
@@ -309,7 +323,7 @@ def react_node(state: AgentState):
     print(f"[Context] 추정 토큰 수: {max_ctx_tokens}")
 
     return {
-        "answer": observation,
+        "answer": observations[-1] if observations else "",
         "step_count": step_count,
         "observations": observations,
         "steps": steps,
