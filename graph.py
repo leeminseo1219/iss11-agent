@@ -26,7 +26,7 @@ class AgentState(TypedDict):
     steps: list
     flags: dict
     
-    arly_exit_triggered: bool
+    early_exit_triggered: bool
     early_exit_reason: str
 
 def router_node(state: AgentState):
@@ -187,22 +187,41 @@ def build_graph():
     )
 
     graph.add_edge("answer", "gate")
-    graph.add_edge("react", "gate")
 
-    def route_after_gate(state: AgentState):
-        if state["abstained"]:
-            return "abstain"
-        return "end"
 
-    graph.add_conditional_edges(
-        "gate",
-        route_after_gate,
-        {
-            "abstain": "abstain",
-            "end": END
-        }
-    )
+def route_after_react(state: AgentState):
+    if state["early_exit_triggered"]:
+        return "gate"
+    if state["step_count"] >= 6:
+        return "gate"
+    return "react"
 
-    graph.add_edge("abstain", END)
 
-    return graph.compile()
+graph.add_conditional_edges(
+    "react",
+    route_after_react,
+    {
+        "react": "react",
+        "gate": "gate"
+    }
+)
+
+
+def route_after_gate(state: AgentState):
+    if state["abstained"]:
+        return "abstain"
+    return "end"
+
+
+graph.add_conditional_edges(
+    "gate",
+    route_after_gate,
+    {
+        "abstain": "abstain",
+        "end": END
+    }
+)
+
+graph.add_edge("abstain", END)
+
+return graph.compile()
