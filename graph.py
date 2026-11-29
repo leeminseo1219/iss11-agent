@@ -389,6 +389,23 @@ def route_after_gate(state: AgentState):
         return "end"
 
     return "finalize"
+
+def route_after_react(state: AgentState):
+    # SINGLE_TOOL은 도구 한 번 실행 후 종료
+    if state["route"] == "SINGLE_TOOL":
+        return "gate"
+
+    # Early Exit가 작동하면 종료
+    if state["early_exit_triggered"]:
+        return "gate"
+
+    # 최대 6단계 도달 시 종료
+    if state["step_count"] >= 6:
+        return "gate"
+
+    # 아직 추가 추론이 필요하면 ReAct 반복
+    return "react"
+
     
 def build_graph():
     graph = StateGraph(AgentState)
