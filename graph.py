@@ -1,3 +1,5 @@
+import json
+from tools import TOOLS
 
 from typing import TypedDict, Literal
 from langgraph.graph import StateGraph, END
@@ -54,6 +56,8 @@ def router_node(state: AgentState):
         "llm_calls": state["llm_calls"] + result.get("llm_calls", 1)
     }
 
+
+
 # 2. 답변 생성 노드 (현재는 테스트용)
 def answer_node(state: AgentState):
     print("[Answer] 답변 생성")
@@ -62,6 +66,87 @@ def answer_node(state: AgentState):
     }
 
 
+def select_tool(question, observations, tokenizer, model):
+    """질문과 기존 관찰 결과를 바탕으로 실행할 도구 선택"""
+
+    messages = [
+        {
+            "role": "system",
+            "content": """
+너는 질문을 해결하기 위해 도구를 선택하는 에이전트야.
+
+사용 가능한 도구:
+1. search: 문서 검색
+   args: {"query": "검색어", "k": 3}
+
+2. calculate: 수식 계산
+   args: {"expression": "수식"}
+
+3. convert: 단위 및 통화 변환
+   args: {"value": 숫자, "src": "원래 단위", "dst": "변환 단위"}
+
+질문과 이전 관찰 결과를 참고해서 다음에 실행할 도구 하나를 선택해.
+
+반드시 아래 JSON 형식으로만 답해.
+{"tool": "search", "args": {"query": "검색어", "k": 3}}
+
+도구를 선택할 수 없으면 다음과 같이 답해.
+{"tool": "none", "args": {}}
+"""
+        },
+        {
+            "role": "user",
+            "content": f"""
+질문: {question}
+
+이전 관찰 결과:
+{observations}
+
+다음에 실행할 도구를 선택해.
+"""
+        }
+    ]
+
+    prompt = tokenizer.apply_chat_template(
+        messages,
+        tokenize=False,
+        add_generation_prompt=True
+    )
+
+    inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
+
+    outputs = model.generate(
+        **inputs,
+        max_new_tokens=128,
+        do_sample=False
+    )
+
+    input_length = inputs["input_ids"].shape[-1]
+
+    raw_output = tokenizer.decode(
+        outputs[0][input_length:],
+        skip_special_tokens=True
+    ).strip()
+
+    # JSON 부분 추출
+    start = raw_output.find("{")
+    end = raw_output.rfind("}")
+
+    if start == -1 or end == -1:
+        raise ValueError("도구 선택 결과가 JSON 형식이 아닙니다.")
+
+    result = json.loads(raw_output[start:end + 1])
+
+    tool_name = result.get("tool")
+    args = result.get("args", {})
+
+    if tool_name not in TOOLS:
+        raise ValueError(f"잘못된 도구 선택: {tool_name}")
+
+    if not isinstance(args, dict):
+        raise ValueError("도구 인자가 올바른 형식이 아닙니다.")
+
+    return tool_name, args
 
 
 
@@ -70,6 +155,39 @@ def react_node(state: AgentState):
 
     step_count = state["step_count"] + 1
     observations = state.get("observations", [])
+    steps = state.get("steps", [])
+
+    tokenizer, model = get_transformers()
+
+    # LLM이 다음 도구와 인자 선택
+    try:
+        tool_name, args = select_tool(
+            state["question"],
+            observations,
+            tokenizer,
+            model
+        )
+
+        print(f"[Tool Selection] 선택된 도구: {tool_name}")
+        print(f"[Tool Selection] 인자: {args}")
+
+        # 실제 도구 실행
+        result = TOOLS[tool_name](**args)
+
+        observation = str(result)
+
+        steps.append({
+            "tool": tool_name,
+            "args": args,
+            "result": observation
+        })
+
+        observations.append(observation)
+
+    except Exception as e:
+        print(f"[ReAct 오류] {e}")
+        observation = f"도구 실행 오류: {e}"
+        observations.append(observation)
 
     # Truncator ON/OFF
     if state["flags"]["truncator"]:
@@ -100,14 +218,15 @@ def react_node(state: AgentState):
     print(f"[Context] 추정 토큰 수: {max_ctx_tokens}")
 
     return {
-        "answer": "ReAct 테스트 답변입니다.",
+        "answer": observation,
         "step_count": step_count,
         "observations": observations,
+        "steps": steps,
         "max_ctx_tokens": max_ctx_tokens,
         "early_exit_triggered": should_end,
-        "early_exit_reason": reason
+        "early_exit_reason": reason,
+        "llm_calls": state["llm_calls"] + 1
     }
-
 
 
 def gate_node(state: AgentState):
@@ -157,20 +276,18 @@ def abstain_node(state: AgentState):
 
 # 그래프 생성
 
-
 def route_after_react(state: AgentState):
+    # SINGLE_TOOL은 도구 한 번 실행 후 종료
+    if state["route"] == "SINGLE_TOOL":
+        return "gate"
+
     if state["early_exit_triggered"]:
         return "gate"
+
     if state["step_count"] >= 6:
         return "gate"
+
     return "react"
-
-
-def route_after_gate(state: AgentState):
-    if state["abstained"]:
-        return "abstain"
-    return "end"
-
 
 def build_graph():
     graph = StateGraph(AgentState)
