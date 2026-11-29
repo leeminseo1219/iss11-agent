@@ -290,9 +290,6 @@ def react_node(state: AgentState):
 
     observations.append(observation)
 
-            })
-
-            observations.append(observation)
 
     except Exception as e:
         print(f"[ReAct 오류] {e}")
