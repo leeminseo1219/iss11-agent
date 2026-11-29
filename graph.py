@@ -185,43 +185,38 @@ def build_graph():
             "abstain": "abstain"
         }
     )
-
     graph.add_edge("answer", "gate")
 
+    def route_after_react(state: AgentState):
+        if state["early_exit_triggered"]:
+            return "gate"
+        if state["step_count"] >= 6:
+            return "gate"
+        return "react"
 
-def route_after_react(state: AgentState):
-    if state["early_exit_triggered"]:
-        return "gate"
-    if state["step_count"] >= 6:
-        return "gate"
-    return "react"
+    graph.add_conditional_edges(
+        "react",
+        route_after_react,
+        {
+            "react": "react",
+            "gate": "gate"
+        }
+    )
 
+    def route_after_gate(state: AgentState):
+        if state["abstained"]:
+            return "abstain"
+        return "end"
 
-graph.add_conditional_edges(
-    "react",
-    route_after_react,
-    {
-        "react": "react",
-        "gate": "gate"
-    }
-)
+    graph.add_conditional_edges(
+        "gate",
+        route_after_gate,
+        {
+            "abstain": "abstain",
+            "end": END
+        }
+    )
 
+    graph.add_edge("abstain", END)
 
-def route_after_gate(state: AgentState):
-    if state["abstained"]:
-        return "abstain"
-    return "end"
-
-
-graph.add_conditional_edges(
-    "gate",
-    route_after_gate,
-    {
-        "abstain": "abstain",
-        "end": END
-    }
-)
-
-graph.add_edge("abstain", END)
-
-return graph.compile()
+    return graph.compile()
