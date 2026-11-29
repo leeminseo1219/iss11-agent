@@ -252,47 +252,46 @@ def react_node(state: AgentState):
     tokenizer, model = get_transformers()
     no_more_tools = False
 
-    # LLM이 다음 도구 선택
     try:
-    tool_name, args = select_tool(
-        state["question"],
-        observations,
-        tokenizer,
-        model
-    )
+        tool_name, args = select_tool(
+            state["question"],
+            observations,
+            tokenizer,
+            model
+        )
 
-    print(f"[Tool Selection] 선택된 도구: {tool_name}")
-    print(f"[Tool Selection] 인자: {args}")
+        print(f"[Tool Selection] 선택된 도구: {tool_name}")
+        print(f"[Tool Selection] 인자: {args}")
 
-    if tool_name == "none":
-        print("[ReAct] 추가 도구 실행 불필요")
-        no_more_tools = True
+        if tool_name == "none":
+            print("[ReAct] 추가 도구 실행 불필요")
+            no_more_tools = True
 
-    elif any(
-        step["tool"] == tool_name and step["args"] == args
-        for step in steps
-    ):
-        print("[ReAct] 동일한 도구와 인자 반복 감지")
-        no_more_tools = True
+        elif any(
+            step["tool"] == tool_name and step["args"] == args
+            for step in steps
+        ):
+            print("[ReAct] 동일한 도구와 인자 반복 감지")
+            no_more_tools = True
 
-    else:
-        print("[ReAct] 실제 도구 실행")
-        result = TOOLS[tool_name](**args)
-        observation = str(result)
+        else:
+            print("[ReAct] 실제 도구 실행")
+            result = TOOLS[tool_name](**args)
+            observation = str(result)
 
-        steps.append({
-            "tool": tool_name,
-            "args": args,
-            "result": observation
-        })
+            steps.append({
+                "tool": tool_name,
+                "args": args,
+                "result": observation
+            })
 
+            observations.append(observation)
+
+    except Exception as e:
+        print(f"[ReAct 오류] {e}")
+        observation = f"도구 실행 오류: {e}"
         observations.append(observation)
 
-except Exception as e:
-    print(f"[ReAct 오류] {e}")
-    observation = f"도구 실행 오류: {e}"
-    observations.append(observation)
-    # Truncator ON/OFF
     if state["flags"]["truncator"]:
         observations = list(dict.fromkeys(observations))
         observations = [
@@ -303,10 +302,8 @@ except Exception as e:
     else:
         print("[Truncator] 비활성화 → 원본 유지")
 
-    # Context 토큰 추정
     max_ctx_tokens = estimate_context_tokens(observations)
 
-    # Early Exit ON/OFF
     if no_more_tools:
         should_end = True
         reason = "SUFFICIENT_INFO"
@@ -335,10 +332,7 @@ except Exception as e:
         "early_exit_triggered": should_end,
         "early_exit_reason": reason,
         "llm_calls": state["llm_calls"] + 1
-    }
-
-
-def gate_node(state: AgentState):
+    }def gate_node(state: AgentState):
     print("[Gate] 답변 가능성 검사")
 
     # Gate가 꺼져 있으면 검사 생략
