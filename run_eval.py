@@ -202,7 +202,7 @@ def main(argv=None):
                 "config": args.config, "run": args.run,
                 "qid": q["qid"], "qtype": q["qtype"],
                 "pred": pred, "gold": q["gold"],
-                "correct": judge(pred, q["gold"], abstained) if error is None else False,
+                "correct": judge(pred, q["gold"], abstained, q["qtype"]) if error is None else False,
                 "abstained": abstained,
                 "route": route, "route_gold": q.get("route_gold"), "escalated": escalated,
                 **counts,

@@ -5,7 +5,9 @@
 # 규칙
 #  1. 정답이 "답할 수 없음"인 문항: abstained=True 이거나 답에 "답할 수 없음"이 들어 있으면 정답
 #  2. 정답이 있는 문항에서 기권하면 오답
-#  3. 숫자 정답: 답에서 뽑은 숫자 중 하나가 정답과 상대오차 1% 이내면 정답 (계산·변환 문항)
+#  3. 숫자 정답: 답에서 뽑은 숫자 중 하나가 정답과 같으면 정답.
+#     계산형(qtype="calc")만 상대오차 1%까지 허용 (반올림 차이 흡수).
+#     그 외 유형(연도·개수 등)은 정확히 같아야 함 — 1945 vs 1950은 오답
 #  4. 그 외: 정규화(소문자, 공백·문장부호 제거, 숫자 콤마 제거) 후
 #     완전 일치 또는 정답 문자열이 답 안에 포함되면 정답 (정답 2글자 이상일 때만 포함 판정)
 #  5. gold가 리스트면 그중 하나라도 맞으면 정답 (동의어·표기 변형 허용)
@@ -39,14 +41,13 @@ def _is_number(text: str) -> bool:
     return re.fullmatch(r"-?\d+(?:\.\d+)?", t) is not None
 
 
-def _match_one(pred: str, gold: str) -> bool:
+def _match_one(pred: str, gold: str, tol: float) -> bool:
     if _is_number(gold):
         g = float(re.sub(r",", "", gold.strip()))
         for p in _numbers(pred):
-            if g == 0:
-                if abs(p) < 1e-9:
-                    return True
-            elif abs(p - g) / abs(g) <= REL_TOL:
+            if p == g:
+                return True
+            if tol > 0 and g != 0 and abs(p - g) / abs(g) <= tol:
                 return True
         return False
     np_, ng = normalize(pred), normalize(gold)
@@ -60,10 +61,11 @@ def is_unanswerable(gold) -> bool:
     return any(normalize(g) == normalize(UNANSWERABLE) for g in golds)
 
 
-def judge(pred: str, gold, abstained: bool) -> bool:
+def judge(pred: str, gold, abstained: bool, qtype: str | None = None) -> bool:
     golds = gold if isinstance(gold, list) else [gold]
     if is_unanswerable(golds):
         return bool(abstained) or normalize(UNANSWERABLE) in normalize(pred)
     if abstained:
         return False
-    return any(_match_one(pred, g) for g in golds)
+    tol = REL_TOL if qtype == "calc" else 0.0
+    return any(_match_one(pred, g, tol) for g in golds)
