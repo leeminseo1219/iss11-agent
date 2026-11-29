@@ -277,19 +277,18 @@ def react_node(state: AgentState):
             print("[ReAct] 동일한 도구와 인자 반복 감지")
             no_more_tools = True
         
-        else:
-            # 실제 도구 실행
-            result = TOOLS[tool_name](**args)
-            observation = str(result)
-        
-            steps.append({
-                "tool": tool_name,
-                "args": args,
-                "result": observation
-        })
+       else:
+           # 실제 도구 실행
+           result = TOOLS[tool_name](**args)
+           observation = str(result)
 
-        observations.append(observation)
+           steps.append({
+               "tool": tool_name,
+               "args": args,
+               "result": observation
+           })
 
+           observations.append(observation)
 
     except Exception as e:
         print(f"[ReAct 오류] {e}")
