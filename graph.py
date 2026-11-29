@@ -229,7 +229,7 @@ tool을 "none"으로 선택해.
     args = result.get("args", {})
 
     if tool_name == "none":
-    return "none", {}
+        return "none", {}
 
     if tool_name not in TOOLS:
         raise ValueError(f"잘못된 도구 선택: {tool_name}")
