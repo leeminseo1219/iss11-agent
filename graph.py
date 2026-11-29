@@ -64,47 +64,38 @@ def answer_node(state: AgentState):
 
 
 
+
 def react_node(state: AgentState):
     print("[ReAct] 도구 및 추론 실행")
 
     step_count = state["step_count"] + 1
-
-    # 기존 Observation 가져오기
     observations = state.get("observations", [])
+
     # Truncator ON/OFF
     if state["flags"]["truncator"]:
-        # 문서 목록 전체에서 중복 제거
         observations = list(dict.fromkeys(observations))
-
-        # 각 Observation의 길이 제한
         observations = [
             truncate_observation(obs)
             for obs in observations
         ]
-
         print("[Truncator] 중복 제거 및 길이 제한 적용")
     else:
         print("[Truncator] 비활성화 → 원본 유지")
 
-    # 최대 문맥 토큰 수 추정
     max_ctx_tokens = estimate_context_tokens(observations)
 
     # Early Exit ON/OFF
-    # 현재는 Observation이 존재하면 유용한 정보가 있다고 판단
-    is_final = False
-    has_useful_info = len(observations) > 0
-
     if state["flags"]["early_exit"]:
         should_end, reason = should_stop(
-            is_final=is_final,
+            is_final=False,
             step_count=step_count,
-            has_useful_info=has_useful_info,
+            has_useful_info=len(observations) > 0,
             max_steps=6
         )
     else:
-        should_end, reason = False, "DISABLED"
+        should_end = False
+        reason = "DISABLED"
 
-    print(f"[Early Exit] 종료 여부: {should_end}, 이유: {reason}")
     print(f"[Early Exit] 종료 여부: {should_end}, 이유: {reason}")
     print(f"[Context] 추정 토큰 수: {max_ctx_tokens}")
 
@@ -112,8 +103,11 @@ def react_node(state: AgentState):
         "answer": "ReAct 테스트 답변입니다.",
         "step_count": step_count,
         "observations": observations,
-        "max_ctx_tokens": max_ctx_tokens
+        "max_ctx_tokens": max_ctx_tokens,
+        "early_exit_triggered": should_end,
+        "early_exit_reason": reason
     }
+
 
 
 def gate_node(state: AgentState):
