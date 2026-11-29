@@ -77,4 +77,18 @@ with tempfile.TemporaryDirectory() as d:
     n = sum(1 for l in out.read_text(encoding="utf-8").splitlines() if l.strip().startswith("{\"config"))
     check("다 끝난 뒤 재개 → 추가 없음", n == 10)
 
+print("── aggregate.py ──")
+import aggregate
+with tempfile.TemporaryDirectory() as d:
+    for cfg in ("M", "M-router"):
+        for r in (1, 2):
+            run_eval.main(["--config", cfg, "--run", str(r), "--agent", "dummy",
+                           "--out", f"{d}/res/{cfg}_run{r}.jsonl"])
+    aggregate.main(["--dir", f"{d}/res", "--out", f"{d}/rep"])
+    md = Path(f"{d}/rep/summary.md").read_text(encoding="utf-8")
+    check("보고 표 생성", "| M |" in md and "| M-router |" in md)
+    check("회차 부족 경고", "3회 필요" in md)
+    check("P1 없으면 보고 문장 생략 안내", "P1 결과가 없어" in md)
+    check("CSV 생성", Path(f"{d}/rep/summary_runs.csv").exists())
+
 print("\n🎉 test_harness.py 전체 통과")

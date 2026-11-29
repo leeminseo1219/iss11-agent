@@ -5,3 +5,4 @@ corpus/
 __pycache__/
 .ipynb_checkpoints/
 .env
+report/
