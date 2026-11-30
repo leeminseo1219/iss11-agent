@@ -185,6 +185,7 @@ def answer_node(state: AgentState):
         "llm_calls": state["llm_calls"] + result["llm_calls"]
     }
 
+
 def finalize_node(state: AgentState):
     print("[Finalize] 도구 결과 기반 최종 답변 생성")
 
@@ -197,14 +198,17 @@ def finalize_node(state: AgentState):
         model
     )
 
-    answer = result["answer"].strip()
+    answer = result["answer"]
 
     refusal_phrases = [
         "답할 수 없습니다",
         "답할 수 없어요",
+        "답변할 수 없습니다",
         "정보가 부족",
         "알 수 없습니다",
         "확인할 수 없습니다",
+        "찾을 수 없습니다",
+        "찾지 못했습니다",
         "모르겠습니다"
     ]
 
@@ -212,12 +216,17 @@ def finalize_node(state: AgentState):
         phrase in answer for phrase in refusal_phrases
     )
 
-    if is_refusal:
+    abstained = (
+        state["flags"]["abstain_gate"]
+        and is_refusal
+    )
+
+    if abstained:
         print("[Finalize] 답변 보류 표현 감지")
 
     return {
         "answer": answer,
-        "abstained": is_refusal,
+        "abstained": abstained,
         "llm_calls": state["llm_calls"] + result["llm_calls"]
     }
 def select_tool(question, observations, tokenizer, model):
