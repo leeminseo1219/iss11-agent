@@ -202,6 +202,8 @@ def finalize_node(state: AgentState):
     answer = result["answer"]
 
     refusal_phrases = [
+        "답할 수 없음",
+        "답변할 수 없음",
         "답할 수 없습니다",
         "답할 수 없어요",
         "답변할 수 없습니다",
@@ -301,24 +303,29 @@ def select_tool(question, observations, tokenizer, model):
         skip_special_tokens=True
     ).strip()
 
+    # 모델이 ```json 블록이나 설명을 붙여도 { ... } 부분만 잘라서 읽는다
+    fallback_search = ("search", {"query": question, "k": 3})
+    start, end = raw_output.find("{"), raw_output.rfind("}")
     try:
-        result = json.loads(raw_output)
+        if start == -1 or end == -1:
+            raise ValueError("JSON 없음")
+        result = json.loads(raw_output[start:end + 1])
         tool_name = result.get("tool", "none")
         args = result.get("args", {})
+        if not isinstance(args, dict):
+            raise ValueError("args 형식 오류")
+    except (json.JSONDecodeError, AttributeError, ValueError):
+        tool_name, args = "none", {}
 
-        valid_tools = ["search", "calculate", "convert", "none"]
+    valid_tools = ["search", "calculate", "convert", "none"]
+    if tool_name not in valid_tools:
+        tool_name, args = "none", {}
 
-        if tool_name not in valid_tools:
-            return "none", {}
+    # 첫 단계(관찰 없음)에서는 파싱 실패·none 모두 검색으로 대체
+    if not observations and tool_name == "none":
+        return fallback_search
 
-        # 첫 단계에서는 none 선택을 허용하지 않음
-        if not observations and tool_name == "none":
-            return "search", {"query": question, "k": 3}
-
-        return tool_name, args
-
-    except (json.JSONDecodeError, AttributeError):
-        return "none", {}
+    return tool_name, args
 
 
 def react_node(state: AgentState):
@@ -435,8 +442,11 @@ def gate_node(state: AgentState):
     observations = state.get("observations", [])
 
     refusal_phrases = [
+        "답할 수 없음",
+        "답변할 수 없음",
         "답할 수 없습니다",
         "답할 수 없어요",
+        "답변할 수 없습니다",
         "정보가 부족",
         "알 수 없습니다",
         "확인할 수 없습니다",
