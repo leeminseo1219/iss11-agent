@@ -326,7 +326,7 @@ def react_node(state: AgentState):
         else:
             print("[ReAct] 실제 도구 실행")
             result = TOOLS[tool_name](**args)
-            observation = str(result)
+            observation = str(result).strip()
 
             steps.append({
                 "tool": tool_name,
@@ -334,7 +334,11 @@ def react_node(state: AgentState):
                 "result": observation
             })
 
-            observations.append(observation)
+            # 실제 검색 결과가 있을 때만 observations에 추가
+            if observation not in ["", "[]", "{}", "None", "null"]:
+                observations.append(observation)
+            else:
+                print("[ReAct] 도구 실행 결과가 비어 있음")
 
     except Exception as e:
         print(f"[ReAct 오류] {e}")
@@ -351,25 +355,17 @@ def react_node(state: AgentState):
     else:
         print("[Truncator] 비활성화 → 원본 유지")
 
-    # 빈 검색 결과는 유효한 정보로 취급하지 않음
-    empty_values = ["", "[]", "{}", "None", "null"]
-
-    observations = [
-        obs for obs in observations
-        if str(obs).strip() not in empty_values
-    ]
-
-    has_useful_info = len(observations) > 0
+    # 실제로 유효한 관찰 결과가 있는지 확인
+    has_useful_info = any(
+        str(obs).strip() not in ["", "[]", "{}", "None", "null"]
+        for obs in observations
+    )
 
     max_ctx_tokens = estimate_context_tokens(observations)
 
     if no_more_tools:
         should_end = True
-
-        if has_useful_info:
-            reason = "SUFFICIENT_INFO"
-        else:
-            reason = "NO_NEW_INFO"
+        reason = "SUFFICIENT_INFO" if has_useful_info else "NO_NEW_INFO"
 
     elif state["flags"]["early_exit"]:
         should_end, reason = should_stop(
@@ -396,7 +392,6 @@ def react_node(state: AgentState):
         "early_exit_reason": reason,
         "llm_calls": state["llm_calls"] + 1
     }
-
 
 def gate_node(state: AgentState):
     print("[Gate] 답변 가능성 검사")
