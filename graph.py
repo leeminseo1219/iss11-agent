@@ -68,7 +68,8 @@ def generate_final_answer(question, observations, tokenizer, model):
 너는 도구 실행 결과를 바탕으로 사용자에게 답변하는 AI야.
 도구 결과에 있는 정보만 사용해서 정확하고 자연스럽게 답변해.
 모르는 내용은 지어내지 마.
-한국어로 간결하게 답변해.
+반드시 한국어로만 간결하게 답변해.
+중국어나 다른 언어를 사용하지 마.
 """
         },
         {
@@ -84,7 +85,7 @@ def generate_final_answer(question, observations, tokenizer, model):
         }
     ]
 
-    chat_prompt(messages)
+    prompt = chat_prompt(messages)
 
     inputs = tokenizer(
         prompt,
@@ -111,24 +112,78 @@ def generate_final_answer(question, observations, tokenizer, model):
         "out_tokens": outputs.shape[-1] - input_length
     }
 
+def generate_direct_answer(question, tokenizer, model):
+    messages = [
+        {
+            "role": "system",
+            "content": """
+너는 일반 지식 질문에 답하는 AI야.
+외부 도구나 도구 실행 결과를 요구하지 마.
+모델이 알고 있는 지식을 바탕으로 질문에 답해.
+반드시 한국어로만 간결하게 답변해.
+중국어나 다른 언어를 사용하지 마.
+모르는 내용은 추측하지 말고 '답할 수 없음'이라고 답해.
+"""
+        },
+        {
+            "role": "user",
+            "content": question
+        }
+    ]
 
+    prompt = chat_prompt(messages)
+
+    inputs = tokenizer(
+        prompt,
+        return_tensors="pt"
+    ).to(model.device)
+
+    outputs = model.generate(
+        **inputs,
+        max_new_tokens=128,
+        do_sample=False
+    )
+
+    input_length = inputs["input_ids"].shape[-1]
+
+    answer = tokenizer.decode(
+        outputs[0][input_length:],
+        skip_special_tokens=True
+    ).strip()
+
+    return {
+        "answer": answer,
+        "llm_calls": 1,
+        "in_tokens": input_length,
+        "out_tokens": outputs.shape[-1] - input_length
+    }
+    
 def answer_node(state: AgentState):
     print("[Answer] 최종 답변 생성")
 
     tokenizer, model = get_transformers()
 
-    result = generate_final_answer(
-        state["question"],
-        state.get("observations", []),
-        tokenizer,
-        model
-    )
+    if state["route"] == "DIRECT":
+        print("[Answer] DIRECT 전용 답변 생성")
+
+        result = generate_direct_answer(
+            state["question"],
+            tokenizer,
+            model
+        )
+
+    else:
+        result = generate_final_answer(
+            state["question"],
+            state.get("observations", []),
+            tokenizer,
+            model
+        )
 
     return {
         "answer": result["answer"],
         "llm_calls": state["llm_calls"] + result["llm_calls"]
     }
-
 
 def finalize_node(state: AgentState):
     print("[Finalize] 도구 결과 기반 최종 답변 생성")
