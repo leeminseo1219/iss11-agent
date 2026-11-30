@@ -186,6 +186,7 @@ def answer_node(state: AgentState):
     }
 
 
+
 def finalize_node(state: AgentState):
     print("[Finalize] 도구 결과 기반 최종 답변 생성")
 
@@ -229,6 +230,8 @@ def finalize_node(state: AgentState):
         "abstained": abstained,
         "llm_calls": state["llm_calls"] + result["llm_calls"]
     }
+
+
 def select_tool(question, observations, tokenizer, model):
 
     messages = [
