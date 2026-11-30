@@ -197,11 +197,29 @@ def finalize_node(state: AgentState):
         model
     )
 
+    answer = result["answer"].strip()
+
+    refusal_phrases = [
+        "답할 수 없습니다",
+        "답할 수 없어요",
+        "정보가 부족",
+        "알 수 없습니다",
+        "확인할 수 없습니다",
+        "모르겠습니다"
+    ]
+
+    is_refusal = any(
+        phrase in answer for phrase in refusal_phrases
+    )
+
+    if is_refusal:
+        print("[Finalize] 답변 보류 표현 감지")
+
     return {
-        "answer": result["answer"],
+        "answer": answer,
+        "abstained": is_refusal,
         "llm_calls": state["llm_calls"] + result["llm_calls"]
     }
-
 def select_tool(question, observations, tokenizer, model):
 
     messages = [
@@ -396,24 +414,42 @@ def react_node(state: AgentState):
 def gate_node(state: AgentState):
     print("[Gate] 답변 가능성 검사")
 
-    # Gate가 꺼져 있으면 검사 생략
     if not state["flags"]["abstain_gate"]:
         print("[Gate] 비활성화 → 검사 통과")
         return {"abstained": False}
 
-    # 현재 질문의 처리 경로 확인
     route = state["route"]
-    answer = state.get("answer", "")
+    answer = state.get("answer", "").strip()
     observations = state.get("observations", [])
 
-    # 직접 답변 경로는 생성된 답변이 있으면 통과
-    if route == "DIRECT":
-        has_sufficient_info = bool(answer.strip())
+    refusal_phrases = [
+        "답할 수 없습니다",
+        "답할 수 없어요",
+        "정보가 부족",
+        "알 수 없습니다",
+        "확인할 수 없습니다",
+        "모르겠습니다"
+    ]
 
-    # 도구 사용 경로는 도구 결과가 있어야 통과
+    is_refusal = any(
+        phrase in answer for phrase in refusal_phrases
+    )
+
+    # DIRECT는 답변 보류 표현이 있는지 검사
+    if route == "DIRECT":
+        has_sufficient_info = bool(answer) and not is_refusal
+
+    # SINGLE_TOOL / FULL_REACT는 실제 도구 근거도 검사
     else:
+        has_observation = any(
+            str(obs).strip() not in ["", "[]", "{}", "None", "null"]
+            for obs in observations
+        )
+
         has_sufficient_info = (
-            bool(answer.strip()) and len(observations) > 0
+            bool(answer)
+            and has_observation
+            and not is_refusal
         )
 
     answerable, reason = check_answerability(
@@ -427,6 +463,19 @@ def gate_node(state: AgentState):
         "abstained": not answerable
     }
 
+def fallback_node(state: AgentState):
+    print("[Fallback] 답변 근거 부족 → FULL_REACT로 승격")
+
+    return {
+        "route": "FULL_REACT",
+        "answer": "",
+        "abstained": False,
+        "escalated": True,
+        "step_count": 0,
+        "steps": [],
+        "early_exit_triggered": False,
+        "early_exit_reason": ""
+    }
 
 # 4. 답변 불가 노드
 def abstain_node(state: AgentState):
@@ -441,6 +490,13 @@ def abstain_node(state: AgentState):
 
 def route_after_gate(state: AgentState):
     if state["abstained"]:
+        # 최초 DIRECT / SINGLE_TOOL 경로에서만 승격
+        if (
+            state["route"] in ["DIRECT", "SINGLE_TOOL"]
+            and not state["escalated"]
+        ):
+            return "fallback"
+
         return "abstain"
 
     if state["route"] == "DIRECT":
@@ -448,6 +504,18 @@ def route_after_gate(state: AgentState):
 
     return "finalize"
 
+
+def route_after_finalize(state: AgentState):
+    if state["abstained"]:
+        if (
+            state["route"] == "SINGLE_TOOL"
+            and not state["escalated"]
+        ):
+            return "fallback"
+
+        return "abstain"
+
+    return "end"
 def route_after_react(state: AgentState):
     # SINGLE_TOOL은 도구 한 번 실행 후 종료
     if state["route"] == "SINGLE_TOOL":
@@ -472,6 +540,7 @@ def build_graph():
     graph.add_node("answer", answer_node)
     graph.add_node("react", react_node)
     graph.add_node("gate", gate_node)
+    graph.add_node("fallback", fallback_node)
     graph.add_node("abstain", abstain_node)
     graph.add_node("finalize", finalize_node)
 
@@ -510,16 +579,26 @@ def build_graph():
         "gate",
         route_after_gate,
         {
+            "fallback": "fallback",
             "abstain": "abstain",
             "finalize": "finalize",
             "end": END
         }
     )
 
-    graph.add_edge("finalize", END)
+    graph.add_edge("fallback", "react")
+
+    graph.add_conditional_edges(
+        "finalize",
+        route_after_finalize,
+        {
+            "fallback": "fallback",
+            "abstain": "abstain",
+            "end": END
+        }
+    )
 
     return graph.compile()
-
 
 # ── 실험 러너 연결 지점 (run_eval.py가 from graph import run_agent로 호출) ──────────
 _APP = None
