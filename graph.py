@@ -290,6 +290,7 @@ def select_tool(question, observations, tokenizer, model):
     except (json.JSONDecodeError, AttributeError):
         return "none", {}
 
+
 def react_node(state: AgentState):
     print("[ReAct] 도구 및 추론 실행")
 
@@ -350,17 +351,31 @@ def react_node(state: AgentState):
     else:
         print("[Truncator] 비활성화 → 원본 유지")
 
+    # 빈 검색 결과는 유효한 정보로 취급하지 않음
+    empty_values = ["", "[]", "{}", "None", "null"]
+
+    observations = [
+        obs for obs in observations
+        if str(obs).strip() not in empty_values
+    ]
+
+    has_useful_info = len(observations) > 0
+
     max_ctx_tokens = estimate_context_tokens(observations)
 
     if no_more_tools:
         should_end = True
-        reason = "SUFFICIENT_INFO"
+
+        if has_useful_info:
+            reason = "SUFFICIENT_INFO"
+        else:
+            reason = "NO_NEW_INFO"
 
     elif state["flags"]["early_exit"]:
         should_end, reason = should_stop(
             is_final=False,
             step_count=step_count,
-            has_useful_info=False,
+            has_useful_info=has_useful_info,
             max_steps=6
         )
 
