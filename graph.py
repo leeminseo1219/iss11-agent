@@ -203,31 +203,39 @@ def finalize_node(state: AgentState):
     }
 
 def select_tool(question, observations, tokenizer, model):
-    """질문과 기존 관찰 결과를 바탕으로 실행할 도구 선택"""
 
     messages = [
         {
             "role": "system",
             "content": """
-너는 질문을 해결하기 위해 도구를 선택하는 에이전트야.
+너는 AI 에이전트의 도구 선택기야.
+
+사용자의 질문을 해결하기 위해 적절한 도구 하나를 선택해.
+반드시 JSON 형식으로만 출력해.
 
 사용 가능한 도구:
-1. search: 문서 검색
-   args: {"query": "검색어", "k": 3}
 
-2. calculate: 수식 계산
-   args: {"expression": "수식"}
+1. search
+- 로컬 문서 검색
+- 형식: {"tool": "search", "args": {"query": "검색어", "k": 3}}
 
-3. convert: 단위 및 통화 변환
-   args: {"value": 숫자, "src": "원래 단위", "dst": "변환 단위"}
+2. calculate
+- 수학 계산
+- 형식: {"tool": "calculate", "args": {"expression": "계산식"}}
 
-질문과 이전 관찰 결과를 참고해서 다음에 실행할 도구 하나를 선택해.
+3. convert
+- 단위 및 통화 변환
+- 형식: {"tool": "convert", "args": {"value": 100, "src": "USD", "dst": "KRW"}}
 
-반드시 아래 JSON 형식으로만 답해.
-{"tool": "search", "args": {"query": "검색어", "k": 3}}
+4. none
+- 이전 도구 실행 결과만으로 질문에 답할 수 있을 때 선택
 
-도구를 선택할 수 없으면 다음과 같이 답해.
-{"tool": "none", "args": {}}
+중요:
+- 이전 도구 실행 결과가 비어 있다면 none을 절대 선택하지 마.
+- 첫 번째 단계에서는 반드시 적절한 도구를 선택해.
+- 도구 실행 결과가 충분할 때만 none을 선택해.
+- 질문 해결에 필요한 도구를 선택해.
+- JSON 이외의 설명은 출력하지 마.
 """
         },
         {
@@ -235,22 +243,20 @@ def select_tool(question, observations, tokenizer, model):
             "content": f"""
 질문: {question}
 
-이전 관찰 결과:
+이전 도구 실행 결과:
 {observations}
 
-다음에 실행할 도구를 선택해
-
-이전 도구 실행 결과만으로 질문에 충분히 답할 수 있다면
-tool을 "none"으로 선택해.
-추가 정보가 필요하면 다음 도구를 선택해.
-
+적절한 도구를 JSON으로 선택해.
 """
         }
     ]
 
-   chat_prompt(messages)
+    prompt = chat_prompt(messages)
 
-    inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
+    inputs = tokenizer(
+        prompt,
+        return_tensors="pt"
+    ).to(model.device)
 
     outputs = model.generate(
         **inputs,
@@ -265,31 +271,24 @@ tool을 "none"으로 선택해.
         skip_special_tokens=True
     ).strip()
 
-    # JSON 부분 추출
-    start = raw_output.find("{")
-    end = raw_output.rfind("}")
+    try:
+        result = json.loads(raw_output)
+        tool_name = result.get("tool", "none")
+        args = result.get("args", {})
 
-    if start == -1 or end == -1:
-        raise ValueError("도구 선택 결과가 JSON 형식이 아닙니다.")
+        valid_tools = ["search", "calculate", "convert", "none"]
 
-    result = json.loads(raw_output[start:end + 1])
+        if tool_name not in valid_tools:
+            return "none", {}
 
-    tool_name = result.get("tool")
-    args = result.get("args", {})
+        # 첫 단계에서는 none 선택을 허용하지 않음
+        if not observations and tool_name == "none":
+            return "search", {"query": question, "k": 3}
 
-    if tool_name == "none":
+        return tool_name, args
+
+    except (json.JSONDecodeError, AttributeError):
         return "none", {}
-
-    if tool_name not in TOOLS:
-        raise ValueError(f"잘못된 도구 선택: {tool_name}")
-
-    if not isinstance(args, dict):
-        raise ValueError("도구 인자가 올바른 형식이 아닙니다.")
-
-    return tool_name, args
-
-
-
 
 def react_node(state: AgentState):
     print("[ReAct] 도구 및 추론 실행")
